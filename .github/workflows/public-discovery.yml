@@ -2,6 +2,13 @@ name: FinAgent public discovery (3 parallel research channels)
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'discovery/**'
+      - 'config/discovery_universe.json'
+      - 'tests/test_discovery.py'
+      - '.github/workflows/public-discovery.yml'
   schedule:
     # 05:05 UTC is before the single 08:00 Europe/Rome ChatGPT review.
     # GitHub scheduled workflows can run late. The consumer checks timestamps.
