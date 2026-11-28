@@ -1,0 +1,107 @@
+name: FinAgent public discovery (3 parallel research channels)
+
+on:
+  workflow_dispatch:
+  schedule:
+    # 05:05 UTC is before the single 08:00 Europe/Rome ChatGPT review.
+    # GitHub scheduled workflows can run late. The consumer checks timestamps.
+    - cron: '5 5 * * 1-5'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: finagent-public-discovery
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    name: Collect ${{ matrix.mode }} (PUBLIC ONLY)
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [learning, events, movers]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify collector unit tests
+        run: python -m unittest discover -s tests -p test_discovery.py -v
+      - name: Collect dated public signals
+        env:
+          SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
+        run: |
+          mkdir -p out
+          python -m discovery.runner --mode '${{ matrix.mode }}' \
+            --as-of "$(date -u +%F)" \
+            --out 'out/${{ matrix.mode }}.json'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: finagent-discovery-${{ matrix.mode }}
+          path: out/${{ matrix.mode }}.json
+          retention-days: 30
+          if-no-files-found: error
+
+  merge:
+    name: Merge and publish source-labelled public manifest
+    needs: collect
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: finagent-discovery-*
+          merge-multiple: true
+          path: out
+      - name: Assemble and validate exact-session three-channel input
+        run: |
+          python -m discovery.runner --mode merge \
+            --as-of "$(date -u +%F)" \
+            --inputs out/learning.json out/events.json out/movers.json \
+            --out out/latest.json
+          python - <<'PY'
+          import json
+          p=json.load(open('out/latest.json', encoding='utf8'))
+          print('DISCOVERY_STATUS='+p['status'])
+          print('COVERAGE_COUNTS='+json.dumps(p['coverage_counts'], sort_keys=True))
+          for k in ('learning','events','movers'):
+              d=p['channels'][k]
+              print('CHANNEL='+k+' STATUS='+d['status']+' SOURCES='+json.dumps(
+                  [(x['source'], x['status'], x.get('count')) for x in d.get('coverage',[])], ensure_ascii=False))
+          if any(k not in p['channels'] for k in ('learning','events','movers')):
+              raise SystemExit('MISSING_REQUIRED_CHANNEL')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: finagent-discovery-merged
+          path: out/latest.json
+          retention-days: 30
+          if-no-files-found: error
+      - name: Publish read-only public discovery manifest to repository
+        if: github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p discovery/output
+          cp out/latest.json discovery/output/latest.json
+          git config user.name "finagent-discovery-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add discovery/output/latest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "data(discovery): public evidence snapshot $(date -u +%F)"
+            git push origin HEAD:main
+          fi
+
+# This workflow NEVER reads the private Google Sheet and NEVER writes
+# Transactions, Positions, Cash_Baseline, or broker orders.
+# Source excerpts are untrusted public data; the 08:00 AI reviewer
+# verifies primary documents and only then records eligible private T0 decisions.
