@@ -1,0 +1,30 @@
+name: FinAgent public research gate
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '10 5 * * 1-5'
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    concurrency:
+      group: finagent-public-research
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run privacy and schema tests
+        run: python -m unittest discover -s tests -v
+      - name: Produce public envelope
+        run: python -m public_engine.runner
+      - uses: actions/upload-artifact@v4
+        with:
+          name: finagent-public-market-envelope
+          path: market_snapshot.json
+          retention-days: 7
