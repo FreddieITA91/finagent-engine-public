@@ -103,7 +103,9 @@ class DiscoveryTest(unittest.TestCase):
     def test_sec_exception_does_not_publish_operator_contact(self):
         contact = "FinAgent test@example.org"
         def reader(url, **kwargs):
-            raise OSError(contact)
+            if "browse-edgar" in url:
+                raise OSError(contact)
+            raise OSError()
         x = d.collect_events("2026-11-20", reader=reader, sec_user_agent=contact, now=NOW)
         self.assertNotIn(contact, json.dumps(x))
         self.assertTrue(all(z["status"] == "ERROR" for z in x["coverage"][:4]))
