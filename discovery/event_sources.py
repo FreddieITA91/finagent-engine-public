@@ -1,0 +1,95 @@
+"""Bounded official exchange event leads and classification, not investment advice."""
+import re
+from datetime import datetime, timedelta, timezone
+from html.parser import HTMLParser
+from urllib.parse import urljoin, urlsplit
+
+EURONEXT = "https://www.euronext.com/en/about/media-centre/euronext-press-releases"
+JPX = "https://www.jpx.co.jp/english/listing/stocks/new/index.html"
+TOPICS = {
+    "IPO_LISTING": r"\b(?:ipo|initial public offering|lists on|listing|admission|debut)\b",
+    "M_AND_A": r"\b(?:merger|acquisition|takeover|spin.off|divestiture)\b",
+    "EARNINGS_GUIDANCE": r"\b(?:earnings|guidance|profit warning|results|forecast)\b",
+    "REGULATORY_CLINICAL": r"\b(?:fda|ema|approval|clinical trial|phase [123]|regulatory)\b",
+    "CONTRACT_CAPEX": r"\b(?:contract|order|award|capex|factory|investment)\b",
+    "CAPITAL_ACTION": r"\b(?:buyback|repurchase|dividend|rights issue|capital raise|split)\b",
+    "DISTRESS": r"\b(?:bankruptcy|restructuring|default|delisting|layoffs|fraud)\b",
+    "PRODUCT_TECH": r"\b(?:launch|product|patent|breakthrough|chip|drug)\b",
+    "MACRO_POLICY": r"\b(?:tariff|sanction|subsidy|export control|interest rate)\b",
+}
+
+def classify(title):
+    tags = [k for k, pattern in TOPICS.items() if re.search(pattern, title, re.I)]
+    return tags or ["UNCLASSIFIED"]
+
+class Tables(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.rows=[]; self.row=None; self.cell=None
+    def handle_starttag(self, tag, attrs):
+        if tag=="tr": self.row=[]
+        elif tag in ("td","th") and self.row is not None: self.cell=[[],[]]
+        elif tag=="a" and self.cell is not None:
+            href=dict(attrs).get("href")
+            if href:self.cell[1].append(href)
+        elif tag=="br" and self.cell is not None:self.cell[0].append(" ")
+    def handle_data(self, data):
+        if self.cell is not None:self.cell[0].append(data)
+    def handle_endtag(self, tag):
+        if tag in ("td","th") and self.cell is not None and self.row is not None:
+            self.row.append((" ".join(" ".join(self.cell[0]).split()), self.cell[1]))
+            self.cell=None
+        elif tag=="tr" and self.row is not None:
+            self.rows.append(self.row);self.row=None;self.cell=None
+
+def table_rows(raw):
+    p=Tables();p.feed(raw.decode("utf-8"));p.close()
+    return p.rows
+
+def euronext(raw, now):
+    rows=table_rows(raw); header=False; output=[]; parsed=0
+    for row in rows:
+        if len(row)>=2 and row[0][0].lower()=="released" and row[1][0].lower()=="title":
+            header=True;continue
+        if not header or len(row)<2:continue
+        try: day=datetime.strptime(row[0][0],"%d/%m/%Y").date()
+        except ValueError:continue
+        parsed+=1
+        if not 0<=(now.date()-day).days<=30:continue
+        title,links=row[1]
+        if not links or not title:continue
+        url=urljoin(EURONEXT,links[0])
+        if urlsplit(url).scheme!="https" or urlsplit(url).hostname!="www.euronext.com":continue
+        output.append(dict(title=title,url=url,published=None,summary="",
+                           publication_date=day.isoformat(),event_date=None,
+                           event_types=classify(title),source_origin="EXCHANGE"))
+    if not header or not parsed:raise ValueError("EURONEXT_TABLE_SCHEMA_GAP")
+    return output
+
+def jpx(raw, now):
+    rows=table_rows(raw); header=False; output=[];parsed=0
+    date_re=r"([A-Za-z]{3,9}\.?\s*\d{1,2},\s*\d{4})"
+    def date_value(s):
+        for fmt in ("%b %d, %Y","%B %d, %Y"):
+            try:return datetime.strptime(s.replace(".",""),fmt).date()
+            except ValueError:pass
+        raise ValueError("JPX_DATE_GAP")
+    for row in rows:
+        if len(row)>=3 and "Listing" in row[0][0] and "Issue Name" in row[1][0] and "Code" in row[2][0]:
+            header=True;continue
+        if not header or len(row)<3:continue
+        matches=re.findall(date_re,row[0][0])
+        code=row[2][0].strip()
+        if len(matches)<2 or not re.fullmatch(r"[0-9][0-9A-Z]{3}",code):continue
+        try: listing,approval=map(date_value,matches[:2])
+        except ValueError:continue
+        parsed+=1
+        if approval>now.date() or not -30<=(listing-now.date()).days<=65:continue
+        name=row[1][0]
+        if not name:continue
+        output.append(dict(title="JPX listing calendar: "+name+" ("+code+")",
+            url=JPX,published=None,summary="",publication_date=approval.isoformat(),
+            event_date=listing.isoformat(),issuer=name,proposed_ticker=code,
+            event_types=["IPO_LISTING"],source_origin="EXCHANGE"))
+    if not header or not parsed:raise ValueError("JPX_TABLE_SCHEMA_GAP")
+    return output

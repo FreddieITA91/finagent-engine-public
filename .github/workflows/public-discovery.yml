@@ -7,7 +7,7 @@ on:
     paths:
       - 'discovery/**'
       - 'config/discovery_universe.json'
-      - 'tests/test_discovery.py'
+      - 'tests/test_discovery*.py'
       - '.github/workflows/public-discovery.yml'
   schedule:
     # 05:05 UTC is before the single 08:00 Europe/Rome ChatGPT review.
@@ -36,7 +36,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Verify collector unit tests
-        run: python -m unittest discover -s tests -p test_discovery.py -v
+        run: python -m unittest discover -s tests -v
       - name: Collect dated public signals
         env:
           SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}

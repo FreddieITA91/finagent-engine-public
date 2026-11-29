@@ -12,6 +12,8 @@ import json
 import os
 import re
 import statistics
+import math
+from discovery import event_sources
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -126,7 +128,7 @@ def recent_only(rows, days, *, now):
         stamp = row.get("published")
         if stamp:
             d = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
-            if d < floor or d > now + timedelta(days=2):
+            if d < floor or d > now:
                 continue
         # An undated item is discoverable but is NOT assumed new.
         output.append(row)
@@ -217,14 +219,14 @@ def collect_learning(as_of, *, reader=fetch_bytes, now=None):
 
 
 
-def collect_nasdaq_ipo(as_of, *, reader=fetch_bytes, now=None):
+def collect_nasdaq_ipo(as_of, *, reader=fetch_bytes, now=None, month=None):
     """US IPO calendar is a CANDIDATE FEED, not a confirmed exchange listing.
 
     Nasdaq's unofficial JSON API is subject to rate limits and format changes.
     Each candidate requires independent exchange/SEC and ISIN verification.
     """
     now = now or datetime.now(timezone.utc)
-    month = as_of[:7]
+    month = month or as_of[:7]
     url = "https://api.nasdaq.com/api/ipo/calendar?" + urlencode({"date": month})
     data = json.loads(reader(url))
     if not isinstance(data.get("data"), dict):
@@ -241,7 +243,7 @@ def collect_nasdaq_ipo(as_of, *, reader=fetch_bytes, now=None):
                 continue
             name = scrub(x.get("companyName") or x.get("company_name"), 150)
             ticker = scrub(x.get("proposedTickerSymbol") or x.get("proposed_ticker_symbol"), 25)
-            datevalue = scrub(x.get("pricedDate") or x.get("expectedDate")
+            datevalue = scrub(x.get("pricedDate") or x.get("expectedDate") or x.get("expectedPriceDate") or x.get("expected_price_date")
                               or x.get("filedDate") or x.get("priced_date") or x.get("filed_date"), 30)
             if not name:
                 continue
@@ -264,7 +266,7 @@ def collect_nasdaq_ipo(as_of, *, reader=fetch_bytes, now=None):
                         "published": None, "summary": ""},
                        "Nasdaq IPO calendar (unofficial JSON feed)", "IPO_CALENDAR_LEAD",
                        issuer=name, proposed_ticker=ticker or None, stage=stage,
-                       event_date=event_date, advertised_exchange=scrub(x.get("proposedExchange"), 90),
+                       event_date=event_date, observed_at=now.isoformat(), event_types=["IPO_LISTING"], advertised_exchange=scrub(x.get("proposedExchange"), 90),
                        proposed_price_unverified=scrub(x.get("proposedSharePrice"), 35),
                        issuer_and_ticker_verified=False, isin_verified=False,
                        listing_date_verified=False, next_action="Verify prospectus, priced vs listed, exchange, actual ISIN/quote and risk; do not treat as an executable price.")
@@ -307,20 +309,48 @@ def collect_events(as_of, *, reader=fetch_bytes, now=None, sec_user_agent=None):
             result["coverage"].append({"source": "SEC EDGAR " + form, "url": url,
                                        "status": "ERROR", "reason": type(e).__name__ + ": " + scrub(e, 80)})
     # Second independent feed: Nasdaq IPO calendar; not a substitute for SEC filings.
-    nasdaq_url = "https://api.nasdaq.com/api/ipo/calendar?" + urlencode({"date": as_of[:7]})
-    try:
-        ipos, nasdaq_url = collect_nasdaq_ipo(as_of, reader=reader, now=now)
-        result["records"].extend(ipos)
-        result["coverage"].append({"source": "Nasdaq IPO calendar", "url": nasdaq_url,
-                                   "status": "OK", "count": len(ipos)})
-    except Exception as e:
-        result["coverage"].append({"source": "Nasdaq IPO calendar", "url": nasdaq_url,
-                                   "status": "ERROR", "reason": type(e).__name__ + ": " + scrub(e, 80)})
+    months = list(dict.fromkeys([as_of[:7], (now.date().replace(day=28)+timedelta(days=4)).strftime("%Y-%m")]))
+    for month in months:
+        nasdaq_url = "https://api.nasdaq.com/api/ipo/calendar?" + urlencode({"date": month})
+        try:
+            ipos, nasdaq_url = collect_nasdaq_ipo(as_of, reader=reader, now=now, month=month)
+            result["records"].extend(ipos)
+            result["coverage"].append({"source": "Nasdaq IPO calendar "+month, "url": nasdaq_url,
+                                       "status": "OK", "count": len(ipos)})
+        except Exception as e:
+            result["coverage"].append({"source": "Nasdaq IPO calendar "+month, "url": nasdaq_url,
+                                       "status": "ERROR", "reason": type(e).__name__})
+    for name, url, parser in (("Euronext official press releases",event_sources.EURONEXT,event_sources.euronext),
+                              ("JPX official listings",event_sources.JPX,event_sources.jpx)):
+        try:
+            raw_rows=parser(reader(url),now)
+            count=0
+            for raw in raw_rows:
+                extra={k:v for k,v in raw.items() if k not in ("title","url","published","summary")}
+                lead=signal(raw,name,"EXCHANGE_EVENT_LEAD",**extra,
+                    observed_at=now.isoformat(),issuer_and_ticker_verified=False,
+                    isin_verified=False,event_date_verified=False,price_verified=False,
+                    listing_date_verified=False,source_verification_required=True,
+                    next_action="Read exchange announcement and issuer filing; verify actual listing, economics and tradeability.")
+                if lead:
+                    lead["signal_id"]=hashlib.sha256((name+"|"+raw["title"]+"|"+str(raw.get("event_date"))).encode()).hexdigest()[:18]
+                    result["records"].append(lead);count+=1
+            result["coverage"].append(dict(source=name,url=url,status="OK",count=count))
+        except Exception as exc:
+            result["coverage"].append(dict(source=name,url=url,status="ERROR",reason=type(exc).__name__+": "+scrub(exc,80)))
     # Broad event discovery independent of held names (SECONDARY news metadata).
     # These are questions for source verification, never confirmed corporate events.
     queries = (
         "IPO Nasdaq NYSE Euronext listing debut when:7d",
-        "spin-off earnings guidance merger FDA approval major contract when:7d",
+        "earnings guidance profit warning when:7d",
+        "merger OR acquisition OR spin-off when:7d",
+        "FDA OR EMA approval clinical trial results when:7d",
+        "major contract OR order award OR capital expenditure when:7d",
+        "buyback OR dividend OR rights issue OR stock split when:7d",
+        "bankruptcy OR restructuring OR delisting OR fraud when:7d",
+        "product launch OR semiconductor breakthrough OR patent when:7d",
+        "tariffs OR export restrictions OR sanctions listed companies when:7d",
+        "IPO listing debut Tokyo Hong Kong London Euronext India when:7d",
     )
     for label, query in enumerate(queries, start=1):
         news_url = "https://news.google.com/rss/search?" + urlencode({
@@ -334,6 +364,7 @@ def collect_events(as_of, *, reader=fetch_bytes, now=None, sec_user_agent=None):
                            isin_verified=False, event_date_verified=False, price_verified=False,
                            next_action="Open issuer/exchange/regulator primary source. Verify actual event date, listed issuer and causal earnings impact; reject unverified rumors.")
                 if s:
+                    s["event_types"]=event_sources.classify(s["title"])
                     result["records"].append(s)
                     count += 1
             result["coverage"].append({"source": f"Event news RSS query {label}",
@@ -343,89 +374,116 @@ def collect_events(as_of, *, reader=fetch_bytes, now=None, sec_user_agent=None):
             result["coverage"].append({"source": f"Event news RSS query {label}",
                                       "url": news_url, "status": "ERROR",
                                       "reason": type(e).__name__ + ": " + scrub(e, 80)})
-    # Structured providers for global IPO calendars require separate audited adapters.
-    result["coverage"].append({"source": "ex-US IPO and corporate-events calendars",
-                               "status": "NOT_IMPLEMENTED", "reason": "Do not claim global coverage; requires verified exchange-specific adapters"})
-    return finish(result, cap=105)
+    result["scope"]="BOUNDED_US_EURONEXT_JPX_PLUS_GLOBAL_SECONDARY_NEWS"
+    result["global_market_complete"]=False
+    for row in result["records"]:
+        row.setdefault("event_types",event_sources.classify(row["title"]))
+        row.setdefault("observed_at",now.isoformat())
+        row["investment_status"]="RESEARCH_ONLY"
+        row["required_investment_checks"]=["issuer_ISIN_venue","event_date_and_stage","earnings_cashflow_impact","valuation_and_priced_in","counterthesis","liquidity_and_costs","adjusted_trend","risk"]
+    return finish(result, cap=420)
 
 
 def chart_bars(payload):
-    """Return dated adjusted or raw daily closes, never infer a true ATR."""
+    """Use one price basis across the series; never mix adjusted and raw."""
     result = (payload.get("chart") or {}).get("result") or []
-    if not result:
-        raise ValueError("EMPTY_CHART")
+    if not result: raise ValueError("EMPTY_CHART")
     r = result[0]
-    meta = r.get("meta") or {}
+    meta = dict(r.get("meta") or {})
     ts = r.get("timestamp") or []
-    quote_data = ((r.get("indicators") or {}).get("quote") or [{}])[0]
-    raw = quote_data.get("close") or []
-    adj_list = (r.get("indicators") or {}).get("adjclose") or []
-    adjusted = (adj_list[0].get("adjclose") or []) if adj_list else []
-    series = {}
-    for i, epoch in enumerate(ts):
-        p = adjusted[i] if i < len(adjusted) and adjusted[i] is not None else (raw[i] if i < len(raw) else None)
-        if p is not None and 0 < float(p) < 1e8:
-            day = datetime.fromtimestamp(int(epoch), timezone.utc).date().isoformat()
-            series[day] = float(p)
-    return meta, sorted(series.items())
-
+    raw = ((r.get("indicators") or {}).get("quote") or [{}])[0].get("close") or []
+    adj = (r.get("indicators") or {}).get("adjclose") or []
+    adjusted = (adj[0].get("adjclose") or []) if adj else []
+    def good(p):return type(p) in (int,float) and math.isfinite(p) and 0<p<1e8
+    raw_indices=[i for i in range(min(len(ts),len(raw))) if good(raw[i])]
+    if not raw_indices:raise ValueError("EMPTY_VALID_CLOSES")
+    use_adjusted=all(i<len(adjusted) and good(adjusted[i]) for i in raw_indices)
+    meta["_series_basis"]="ADJUSTED_ALL" if use_adjusted else "RAW_ALL_UNVERIFIED"
+    from zoneinfo import ZoneInfo
+    tz=ZoneInfo(meta["exchangeTimezoneName"]) if meta.get("exchangeTimezoneName") else timezone.utc
+    series={}
+    for i in raw_indices:
+        day=datetime.fromtimestamp(int(ts[i]),tz).date().isoformat()
+        if day in series:raise ValueError("DUPLICATE_SESSION")
+        series[day]=float(adjusted[i] if use_adjusted else raw[i])
+    return meta,sorted(series.items())
 
 def one_mover(symbol, *, reader=fetch_bytes, now=None):
-    now = now or datetime.now(timezone.utc)
-    url = "https://query1.finance.yahoo.com/v8/finance/chart/" + quote(symbol, safe="") + "?interval=1d&range=2mo"
-    payload = json.loads(reader(url))
-    meta, bars = chart_bars(payload)
-    if len(bars) < 7:
-        raise ValueError("SHORT_HISTORY_7_BAR_MINIMUM")
-    if bars[-1][0] > now.date().isoformat():
-        raise ValueError("FUTURE_DATED_VENDOR_BAR")
-    if (now.date() - datetime.fromisoformat(bars[-1][0]).date()).days > 7:
-        raise ValueError("QUOTE_STALE_OVER_7D")
-    if meta.get("symbol", "").upper() != symbol.upper() or not meta.get("currency"):
-        raise ValueError("TICKER_IDENTITY_OR_CURRENCY_GAP")
-    closes = [v for _, v in bars]
-    daily = [(b / a - 1) * 100 for a, b in zip(closes[:-1], closes[1:])]
-    prev = daily[-1]
-    fiveday = (closes[-1] / closes[-6] - 1) * 100
-    sigma20 = statistics.stdev(daily[-20:-1]) if len(daily) >= 21 else None
-    return {"symbol": symbol, "source": "YAHOO_V8_UNOFFICIAL", "source_url": url,
-            "venue": meta.get("exchangeName"), "currency": meta["currency"],
-            "as_of_session": bars[-1][0], "adj_or_raw_close": round(closes[-1], 6),
-            "close_basis": "ADJUSTED_IF_AVAILABLE_ELSE_RAW",
-            "change_1d_pct": round(prev, 3), "change_5d_pct": round(fiveday, 3),
-            "prior_20d_daily_vol_pct": round(sigma20, 3) if sigma20 is not None else None,
-            "abnormal_move_z": round(prev / sigma20, 2) if sigma20 and sigma20 > 0 else None,
-            "split_or_corporate_action_review": abs(prev) > 40,
-            "bars": len(bars), "status": "RESEARCH_ONLY_NO_ISIN_OR_BROKER_QUOTE"}
-
+    now=now or datetime.now(timezone.utc)
+    last=None
+    for host in ("query1.finance.yahoo.com","query2.finance.yahoo.com"):
+        url="https://"+host+"/v8/finance/chart/"+quote(symbol,safe="")+"?interval=1d&range=6mo"
+        try:
+            meta,bars=chart_bars(json.loads(reader(url)))
+            if meta.get("symbol","").upper()!=symbol.upper() or not meta.get("currency") or not meta.get("exchangeName"):
+                raise ValueError("TICKER_IDENTITY_OR_CURRENCY_GAP")
+            from zoneinfo import ZoneInfo
+            tz=ZoneInfo(meta["exchangeTimezoneName"]) if meta.get("exchangeTimezoneName") else timezone.utc
+            local_day=now.astimezone(tz).date().isoformat()
+            if bars[-1][0]>local_day:raise ValueError("FUTURE_DATED_VENDOR_BAR")
+            end=(meta.get("currentTradingPeriod") or {}).get("regular",{}).get("end")
+            # Do not rank an unfinished session; lack of close metadata is not evidence.
+            if bars[-1][0]==local_day and not (type(end) is int and
+                datetime.fromtimestamp(end,tz).date().isoformat()==local_day and now.timestamp()>=end):
+                bars=bars[:-1]
+            if len(bars)<2:raise ValueError("SHORT_HISTORY_2_BAR_MINIMUM")
+            if (now.astimezone(tz).date()-datetime.fromisoformat(bars[-1][0]).date()).days>4:
+                raise ValueError("QUOTE_STALE_OVER_4D")
+            closes=[v for _,v in bars]
+            daily=[(b/a-1)*100 for a,b in zip(closes[:-1],closes[1:])]
+            prior=daily[-21:-1]
+            sigma=statistics.stdev(prior) if len(prior)==20 else None
+            z=(daily[-1]-statistics.mean(prior))/sigma if sigma and sigma>0 else None
+            def ret(n):return round((closes[-1]/closes[-n-1]-1)*100,3) if len(closes)>n else None
+            review=abs(daily[-1])>40 or meta["_series_basis"]!="ADJUSTED_ALL"
+            return dict(symbol=symbol,source="YAHOO_V8_UNOFFICIAL",source_url=url,
+                venue=meta["exchangeName"],currency=meta["currency"],as_of_session=bars[-1][0],
+                adj_or_raw_close=round(closes[-1],6),close_basis="ADJUSTED_IF_AVAILABLE_ELSE_RAW",
+                series_basis=meta["_series_basis"],change_1d_pct=ret(1),change_5d_pct=ret(5),
+                change_20d_pct=ret(20),change_60d_pct=ret(60),change_126d_pct=ret(126),
+                prior_20d_daily_vol_pct=round(sigma,3) if sigma is not None else None,
+                abnormal_move_z=round(z,2) if z is not None else None,
+                split_or_corporate_action_review=review,bars=len(bars),
+                short_history_review=len(bars)<21,session_certified=False,
+                status="RESEARCH_ONLY_NO_ISIN_OR_BROKER_QUOTE")
+        except Exception as exc:last=exc
+    raise last
 
 def collect_movers(as_of, symbols, *, reader=fetch_bytes, now=None):
-    now = now or datetime.now(timezone.utc)
-    result = base("movers", as_of)
-    if not symbols or len(symbols) > 160:
-        raise ValueError("UNIVERSE_MUST_BE_1_TO_160_SYMBOLS")
+    now=now or datetime.now(timezone.utc)
+    result=base("movers",as_of)
+    if not symbols or len(symbols)>160 or len(set(symbols))!=len(symbols):
+        raise ValueError("UNIVERSE_MUST_BE_1_TO_160_UNIQUE_SYMBOLS")
     with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-        futures = {pool.submit(one_mover, symbol, reader=reader, now=now): symbol for symbol in symbols}
-        successes = []
-        failures = []
+        futures={pool.submit(one_mover,symbol,reader=reader,now=now):symbol for symbol in symbols}
+        successes=[];failures=[]
         for future in concurrent.futures.as_completed(futures):
-            sym = futures[future]
-            try:
-                successes.append(future.result())
-            except Exception as e:
-                failures.append({"symbol": sym, "error": type(e).__name__ + ": " + scrub(e, 80)})
-    gainers = sorted(successes, key=lambda x: x["change_1d_pct"], reverse=True)[:12]
-    losers = sorted(successes, key=lambda x: x["change_1d_pct"])[:12]
-    # Include both tails without pretending to have scanned every listed stock.
-    unique = {r["symbol"]: r for r in gainers + losers}
-    result["records"] = list(unique.values())
-    result["universe_size"] = len(symbols)
-    result["valid_quotes"] = len(successes)
-    result["failed_symbols"] = failures[:50]
-    result["coverage"].append({"source": "Yahoo unofficial chart (bounded global cross-sector watch universe)",
-                               "status": "OK" if not failures else "PARTIAL",
-                               "count": len(successes), "attempted": len(symbols)})
-    return finish(result, cap=24)
+            try:successes.append(future.result())
+            except Exception as e:failures.append(dict(symbol=futures[future],error=type(e).__name__+": "+scrub(e,80)))
+    # Same reference date per venue; don't rank older or ambiguous adjusted/raw rows.
+    latest={}
+    for r in successes:latest[r["venue"]]=max(latest.get(r["venue"],""),r["as_of_session"])
+    eligible=[r for r in successes if r["as_of_session"]==latest[r["venue"]]
+              and not r["split_or_corporate_action_review"]]
+    review=[r for r in successes if r not in eligible]
+    gainers=sorted((r for r in eligible if r["change_1d_pct"]>0),key=lambda r:(-r["change_1d_pct"],r["symbol"]))[:12]
+    losers=sorted((r for r in eligible if r["change_1d_pct"]<0),key=lambda r:(r["change_1d_pct"],r["symbol"]))[:12]
+    abnormal=sorted((r for r in eligible if r["abnormal_move_z"] is not None and abs(r["abnormal_move_z"])>=2),
+                    key=lambda r:(-abs(r["abnormal_move_z"]),r["symbol"]))[:12]
+    short=sorted((r for r in successes if r["short_history_review"]),key=lambda r:r["symbol"])
+    unique={}
+    for label,rows in (("GAINER",gainers),("LOSER",losers),("ABNORMAL",abnormal),("SHORT_HISTORY",short),("PRICE_BASIS_OR_SESSION_REVIEW",review)):
+        for r in rows:
+            rec=unique.setdefault(r["symbol"],dict(r,screen_tags=[]))
+            rec["screen_tags"].append(label)
+    result["records"]=list(unique.values())
+    result.update(universe_size=len(symbols),valid_quotes=len(successes),rank_eligible_count=len(eligible),
+        quote_review_count=len(review),short_history_count=len(short),failed_symbols=sorted(failures,key=lambda r:r["symbol"]),
+        latest_vendor_session_by_venue=latest,global_market_complete=False)
+    result["coverage"].append(dict(source="Yahoo unofficial chart (bounded global cross-sector watch universe)",
+        status="OK" if not failures and not review else "PARTIAL",count=len(successes),attempted=len(symbols),
+        rank_eligible=len(eligible)))
+    return finish(result,cap=160)
 
 
 def finish(result, *, cap):
