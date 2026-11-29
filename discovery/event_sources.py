@@ -93,3 +93,36 @@ def jpx(raw, now):
             event_types=["IPO_LISTING"],source_origin="EXCHANGE"))
     if not header or not parsed:raise ValueError("JPX_TABLE_SCHEMA_GAP")
     return output
+
+# Official public exchange feeds (published by Nasdaq Trader and NYSE).
+NASDAQ_TRADER = (
+    ("Nasdaq equity trader alerts","https://www.nasdaqtrader.com/rss.aspx?categorylist=2&feed=currentheadlines"),
+    ("Nasdaq regulatory alerts","https://www.nasdaqtrader.com/rss.aspx?categorylist=6&feed=currentheadlines"),
+)
+NYSE_IPO = "https://www.nyse.com/ipo-center/recent-ipo"
+
+def nyse_ipo(raw, now):
+    """Priced deals only: price date is not an actual listing or publication time."""
+    rows=table_rows(raw); header=False; parsed=0; out=[]
+    for row in rows:
+        cells=[x[0] for x in row]
+        if len(cells)>=3 and cells[:3]==["Price Date","Issuer","Ticker"]:
+            header=True;continue
+        if not header or len(cells)<6:continue
+        day=None
+        for fmt in ("%m/%d/%Y","%Y-%m-%d","%b %d, %Y","%B %d, %Y","%m/%d/%y"):
+            try:day=datetime.strptime(cells[0],fmt).date();break
+            except ValueError:pass
+        if day is None or day>now.date():continue
+        parsed+=1
+        if not 0<=(now.date()-day).days<=30:continue
+        name,ticker=cells[1:3]
+        if not name or not re.fullmatch(r"[A-Za-z0-9.\-]{1,20}",ticker):continue
+        out.append(dict(title="NYSE IPO Center priced deal: "+name+" ("+ticker+")",
+            url=NYSE_IPO,published=None,summary="",event_date=day.isoformat(),
+            publication_date=None,issuer=name,proposed_ticker=ticker,
+            event_types=["IPO_LISTING"],source_origin="EXCHANGE",
+            stage="PRICED_DEAL",advertised_exchange=cells[5]))
+    if not header or not parsed:raise ValueError("NYSE_IPO_TABLE_SCHEMA_GAP")
+    if not out:raise ValueError("NYSE_IPO_NO_RECENT_DATED_ROWS")
+    return out

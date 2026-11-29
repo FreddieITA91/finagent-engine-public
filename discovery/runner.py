@@ -266,7 +266,7 @@ def collect_nasdaq_ipo(as_of, *, reader=fetch_bytes, now=None, month=None):
                         "published": None, "summary": ""},
                        "Nasdaq IPO calendar (unofficial JSON feed)", "IPO_CALENDAR_LEAD",
                        issuer=name, proposed_ticker=ticker or None, stage=stage,
-                       event_date=event_date, observed_at=now.isoformat(), event_types=["IPO_LISTING"], advertised_exchange=scrub(x.get("proposedExchange"), 90),
+                       event_date=event_date, observed_at=now.isoformat(timespec="seconds"), event_types=["IPO_LISTING"], advertised_exchange=scrub(x.get("proposedExchange"), 90),
                        proposed_price_unverified=scrub(x.get("proposedSharePrice"), 35),
                        issuer_and_ticker_verified=False, isin_verified=False,
                        listing_date_verified=False, next_action="Verify prospectus, priced vs listed, exchange, actual ISIN/quote and risk; do not treat as an executable price.")
@@ -321,7 +321,8 @@ def collect_events(as_of, *, reader=fetch_bytes, now=None, sec_user_agent=None):
             result["coverage"].append({"source": "Nasdaq IPO calendar "+month, "url": nasdaq_url,
                                        "status": "ERROR", "reason": type(e).__name__})
     for name, url, parser in (("Euronext official press releases",event_sources.EURONEXT,event_sources.euronext),
-                              ("JPX official listings",event_sources.JPX,event_sources.jpx)):
+                              ("JPX official listings",event_sources.JPX,event_sources.jpx),
+                              ("NYSE IPO Center priced deals",event_sources.NYSE_IPO,event_sources.nyse_ipo)):
         try:
             raw_rows=parser(reader(url),now)
             count=0
@@ -338,10 +339,33 @@ def collect_events(as_of, *, reader=fetch_bytes, now=None, sec_user_agent=None):
             result["coverage"].append(dict(source=name,url=url,status="OK",count=count))
         except Exception as exc:
             result["coverage"].append(dict(source=name,url=url,status="ERROR",reason=type(exc).__name__+": "+scrub(exc,80)))
+    # Exchange-published trader alerts remain separate from SEC filings and IPO calendar.
+    for name,url in event_sources.NASDAQ_TRADER:
+        try:
+            raw=reader(url)
+            root=ET.fromstring(raw)
+            if root.tag not in ("rss","{http://www.w3.org/2005/Atom}feed"):
+                raise ValueError("NASDAQ_ALERT_SCHEMA_GAP")
+            count=0
+            for row in recent_only(xml_entries(raw),14,now=now):
+                u=urlparse(row.get("url") or "")
+                if u.scheme!="https" or u.hostname not in ("www.nasdaqtrader.com","nasdaqtrader.com","classic.nasdaqtrader.com") or not row.get("published"):continue
+                tags=event_sources.classify(row["title"])
+                # Trading infrastructure announcements are not investment events.
+                if tags==["UNCLASSIFIED"]:continue
+                lead=signal(row,name,"EXCHANGE_EVENT_LEAD",source_origin="EXCHANGE",
+                    event_types=tags,source_verification_required=True,
+                    issuer_and_ticker_verified=False,isin_verified=False,
+                    event_date_verified=False,listing_date_verified=False,price_verified=False,
+                    next_action="Verify issuer-specific impact and the full official exchange notice.")
+                if lead:result["records"].append(lead);count+=1
+            result["coverage"].append(dict(source=name,url=url,status="OK" if count else "EMPTY",count=count))
+        except Exception as exc:
+            result["coverage"].append(dict(source=name,url=url,status="ERROR",reason=type(exc).__name__))
     # Broad event discovery independent of held names (SECONDARY news metadata).
     # These are questions for source verification, never confirmed corporate events.
     queries = (
-        "IPO Nasdaq NYSE Euronext listing debut when:7d",
+        "(IPO OR initial public offering OR direct listing) (Nasdaq OR NYSE) when:7d",
         "earnings guidance profit warning when:7d",
         "merger OR acquisition OR spin-off when:7d",
         "FDA OR EMA approval clinical trial results when:7d",
@@ -350,7 +374,7 @@ def collect_events(as_of, *, reader=fetch_bytes, now=None, sec_user_agent=None):
         "bankruptcy OR restructuring OR delisting OR fraud when:7d",
         "product launch OR semiconductor breakthrough OR patent when:7d",
         "tariffs OR export restrictions OR sanctions listed companies when:7d",
-        "IPO listing debut Tokyo Hong Kong London Euronext India when:7d",
+        "(IPO OR new listing) (Tokyo OR Hong Kong OR London OR Euronext OR India) when:7d",
     )
     for label, query in enumerate(queries, start=1):
         news_url = "https://news.google.com/rss/search?" + urlencode({
@@ -378,7 +402,7 @@ def collect_events(as_of, *, reader=fetch_bytes, now=None, sec_user_agent=None):
     result["global_market_complete"]=False
     for row in result["records"]:
         row.setdefault("event_types",event_sources.classify(row["title"]))
-        row.setdefault("observed_at",now.isoformat())
+        row.setdefault("observed_at",now.isoformat(timespec="seconds"))
         row["investment_status"]="RESEARCH_ONLY"
         row["required_investment_checks"]=["issuer_ISIN_venue","event_date_and_stage","earnings_cashflow_impact","valuation_and_priced_in","counterthesis","liquidity_and_costs","adjusted_trend","risk"]
     return finish(result, cap=420)

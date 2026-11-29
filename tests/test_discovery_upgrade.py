@@ -38,3 +38,20 @@ class UpgradeTests(unittest.TestCase):
     def test_no_fake_losers(self):
         r=d.collect_movers("2026-11-20",["UP"],reader=lambda _:chart("UP",[100,101,102,103,104,105,106]),now=NOW)
         self.assertNotIn("LOSER",r["records"][0]["screen_tags"])
+
+    def test_nyse_price_date_is_not_listing_date(self):
+        raw=b'<table><tr><th>Price Date</th><th>Issuer</th><th>Ticker</th><th>Industry</th><th>Bookrunner</th><th>Exchange</th></tr><tr><td>11/19/2026</td><td>Example</td><td>EX</td><td>Tech</td><td>Bank</td><td>NYSE</td></tr></table>'
+        r=e.nyse_ipo(raw,NOW)[0]
+        self.assertEqual(r["stage"],"PRICED_DEAL")
+        self.assertEqual(r["event_date"],"2026-11-19")
+        self.assertIsNone(r["published"])
+
+    def test_nasdaq_alerts_are_not_sec_filings(self):
+        raw=b'<rss><channel><item><title>Example IPO listing notice</title><link>https://www.nasdaqtrader.com/TraderNews.aspx?id=ETA2026-99</link><pubDate>Thu, 19 Nov 2026 10:00:00 GMT</pubDate></item></channel></rss>'
+        def reader(url,**kwargs):
+            return raw if "nasdaqtrader.com/rss.aspx" in url else b'<rss><channel></channel></rss>'
+        r=d.collect_events("2026-11-20",reader=reader,now=NOW,sec_user_agent="")
+        rows=[x for x in r["records"] if x["source_origin"]=="EXCHANGE"] if all("source_origin" in x for x in r["records"]) else [x for x in r["records"] if x.get("source_origin")=="EXCHANGE"]
+        self.assertEqual(len(rows),1)
+        self.assertFalse(rows[0]["listing_date_verified"])
+        self.assertEqual(r["status"],"DISCOVERY_INCOMPLETE")
