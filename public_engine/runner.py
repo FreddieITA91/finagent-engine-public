@@ -117,14 +117,15 @@ def build(raw, now):
                 "source_generated_at": generated.isoformat(),
                 "manifest_sha256": hashlib.sha256(raw).hexdigest(),
                 "collection_fresh": fresh,
-                "status": "STALE_DISCOVERY" if not fresh else manifest["status"],
+                "status": ("STALE_DISCOVERY" if not fresh else
+                           INCOMPLETE if rejected else manifest["status"]),
                 "channels": summaries, "invalid_mover_rows": rejected,
                 "scope": "BOUNDED_TOP_MOVERS_NOT_FULL_MARKET",
                 "independent_verification_required": True,
                 "trade_recommendations": False}]
     packet = {"schema": "finagent-public-v1", "generated_at": now.isoformat(),
               "universe": quotes, "sources": sources}
-    return validate(packet)
+    return validate(packet, now=now)
 
 def run(argv=None):
     p = argparse.ArgumentParser()

@@ -21,13 +21,16 @@ def _scan(obj):
     else:
         raise ValueError("UNSUPPORTED_VALUE")
 
-def validate(snapshot):
+def validate(snapshot, *, now=None):
+    now = datetime.now(timezone.utc) if now is None else now
+    if now.tzinfo is None:
+        raise ValueError("INVALID_CLOCK")
     if not isinstance(snapshot,dict) or set(snapshot)!={"schema","generated_at","universe","sources"}:
         raise ValueError("PUBLIC_SCHEMA_GAP")
     if snapshot["schema"]!="finagent-public-v1":
         raise ValueError("SCHEMA_VERSION_GAP")
     stamp=datetime.fromisoformat(snapshot["generated_at"].replace("Z","+00:00"))
-    if stamp.tzinfo is None or stamp>datetime.now(timezone.utc):
+    if stamp.tzinfo is None or stamp>now:
         raise ValueError("INVALID_GENERATION_TIME")
     if not isinstance(snapshot["universe"],list) or not isinstance(snapshot["sources"],list):
         raise ValueError("PUBLIC_LIST_SCHEMA_GAP")
