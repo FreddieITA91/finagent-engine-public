@@ -1,14 +1,21 @@
 name: FinAgent public research gate
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '10 5 * * 1-5'
+  workflow_run:
+    workflows: ["FinAgent public discovery (3 parallel research channels)"]
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
+    paths:
+      - 'public_engine/**'
+      - 'tests/**'
+      - '.github/workflows/public-engine.yml'
 permissions:
   contents: read
 jobs:
   research:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     concurrency:
@@ -16,15 +23,19 @@ jobs:
       cancel-in-progress: true
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - name: Run privacy and schema tests
         run: python -m unittest discover -s tests -v
-      - name: Produce public envelope
+      - name: Build research-only envelope from published discovery
         run: python -m public_engine.runner
       - uses: actions/upload-artifact@v4
         with:
           name: finagent-public-market-envelope
           path: market_snapshot.json
           retention-days: 7
+          if-no-files-found: error
