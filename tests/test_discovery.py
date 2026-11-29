@@ -84,6 +84,30 @@ class DiscoveryTest(unittest.TestCase):
         self.assertTrue(all(z["status"] == "NOT_CONFIGURED"
                             for z in x["coverage"][:4]))
 
+    def test_sec_contact_and_schema_gaps_are_not_success(self):
+        for contact in ("", "@", "bot@invalid", "FinAgent test@example.org\nInjected"):
+            self.assertFalse(d.sec_contact_configured(contact))
+        self.assertTrue(d.sec_contact_configured("FinAgent test@example.org"))
+        for payload in (b"<html><body>Access denied</body></html>",
+                        ATOM.replace(b"www.sec.gov", b"example.org"),
+                        ATOM.replace(b"2026-11-19T21:00:00Z", b"invalid-date")):
+            def reader(url, **kwargs):
+                if "browse-edgar" in url:
+                    return payload
+                raise OSError()
+            x = d.collect_events("2026-11-20", reader=reader,
+                                 sec_user_agent="FinAgent test@example.org", now=NOW)
+            self.assertTrue(all(z["status"] == "ERROR" for z in x["coverage"][:4]))
+            self.assertFalse(any(z.get("source") == "SEC EDGAR" for z in x["records"]))
+
+    def test_sec_exception_does_not_publish_operator_contact(self):
+        contact = "FinAgent test@example.org"
+        def reader(url, **kwargs):
+            raise OSError(contact)
+        x = d.collect_events("2026-11-20", reader=reader, sec_user_agent=contact, now=NOW)
+        self.assertNotIn(contact, json.dumps(x))
+        self.assertTrue(all(z["status"] == "ERROR" for z in x["coverage"][:4]))
+
     def test_sec_filing_is_not_ipo_listing(self):
         x = d.collect_events("2026-11-20", reader=lambda url, **k: ATOM if "type=S-1" in url else b'<feed xmlns="http://www.w3.org/2005/Atom"></feed>',
                              sec_user_agent="FinAgent research test@example.org", now=NOW)

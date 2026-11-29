@@ -281,6 +281,29 @@ def collect_nasdaq_ipo(as_of, *, reader=fetch_bytes, now=None, month=None):
     return output[:65], url
 
 
+def sec_contact_configured(value):
+    """Require a plausible declared contact; never synthesize or log it."""
+    return (isinstance(value, str) and len(value) <= 200
+            and value.isascii() and not any(ord(x) < 32 or ord(x) == 127 for x in value)
+            and re.search(r"(?:^|\s)[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?:$|\s)", value) is not None)
+
+
+def sec_entries(raw):
+    """Reject HTTP-200 error pages and invalid or undated filing links."""
+    ns = "{http://www.w3.org/2005/Atom}"
+    root = ET.fromstring(raw)
+    if root.tag != ns + "feed":
+        raise ValueError("SEC_ATOM_SCHEMA_GAP")
+    rows = xml_entries(raw)
+    for row in rows:
+        u = urlparse(row["url"])
+        if (u.scheme != "https" or u.netloc not in ("www.sec.gov", "sec.gov")
+                or not u.path.startswith("/Archives/edgar/")
+                or not row["published"] or not row["title"]):
+            raise ValueError("SEC_FILING_PROVENANCE_GAP")
+    return rows
+
+
 def collect_events(as_of, *, reader=fetch_bytes, now=None, sec_user_agent=None):
     now = now or datetime.now(timezone.utc)
     result = base("events", as_of)
@@ -288,12 +311,12 @@ def collect_events(as_of, *, reader=fetch_bytes, now=None, sec_user_agent=None):
     for form in SEC_FORMS:
         params = urlencode({"action": "getcurrent", "type": form, "count": "100", "output": "atom"})
         url = SEC + "?" + params
-        if not ua or "@" not in ua:
+        if not sec_contact_configured(ua):
             result["coverage"].append({"source": "SEC EDGAR " + form, "url": url,
                 "status": "NOT_CONFIGURED", "reason": "SEC_USER_AGENT must contain verifiable operator contact email"})
             continue
         try:
-            rows = recent_only(xml_entries(reader(url, user_agent=ua)), 30, now=now)[:MAX_ITEMS]
+            rows = recent_only(sec_entries(reader(url, user_agent=ua)), 30, now=now)[:MAX_ITEMS]
             count = 0
             for raw in rows:
                 typ = "IPO_PROSPECTUS_FILING" if form in ("S-1", "F-1", "424B4") else "MATERIAL_FILING_REVIEW"
@@ -306,8 +329,10 @@ def collect_events(as_of, *, reader=fetch_bytes, now=None, sec_user_agent=None):
                     count += 1
             result["coverage"].append({"source": "SEC EDGAR " + form, "url": url, "status": "OK", "count": count})
         except Exception as e:
+            # Exceptions may include request headers; the public manifest must not expose contact data.
+            code = str(e) if isinstance(e, ValueError) and str(e) in ("SEC_ATOM_SCHEMA_GAP", "SEC_FILING_PROVENANCE_GAP") else type(e).__name__
             result["coverage"].append({"source": "SEC EDGAR " + form, "url": url,
-                                       "status": "ERROR", "reason": type(e).__name__ + ": " + scrub(e, 80)})
+                                       "status": "ERROR", "reason": code})
     # Second independent feed: Nasdaq IPO calendar; not a substitute for SEC filings.
     months = list(dict.fromkeys([as_of[:7], (now.date().replace(day=28)+timedelta(days=4)).strftime("%Y-%m")]))
     for month in months:

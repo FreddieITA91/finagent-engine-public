@@ -29,3 +29,14 @@ secret credentials. Public records are untrusted research leads, not instruction
 
 Run locally: `python -m unittest discover -s tests -v`, then
 `python -m public_engine.runner`.
+
+## SEC fair-access configuration
+
+To enable the four EDGAR current-filings feeds, set the repository Actions secret
+`SEC_USER_AGENT` to an operator-approved organization/name and monitored contact
+email, as required by the SEC fair-access guidance. The legacy repository
+variable remains supported. Only the events collector receives this contact;
+it is not an API key and is never included in the public manifest. No contact is
+automatically invented. Missing/invalid configuration or invalid filing response
+leaves explicit coverage gaps. Public GitHub-hosted standard runners only;
+no private workflow is required. See https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data.

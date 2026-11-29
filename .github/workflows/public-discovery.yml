@@ -39,7 +39,7 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Collect dated public signals
         env:
-          SEC_USER_AGENT: ${{ vars.SEC_USER_AGENT }}
+          SEC_USER_AGENT: ${{ matrix.mode == 'events' && (secrets.SEC_USER_AGENT || vars.SEC_USER_AGENT) || '' }}
         run: |
           mkdir -p out
           python -m discovery.runner --mode '${{ matrix.mode }}' \
