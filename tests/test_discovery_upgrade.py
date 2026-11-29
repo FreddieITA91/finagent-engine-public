@@ -55,3 +55,10 @@ class UpgradeTests(unittest.TestCase):
         self.assertEqual(len(rows),1)
         self.assertFalse(rows[0]["listing_date_verified"])
         self.assertEqual(r["status"],"DISCOVERY_INCOMPLETE")
+
+    def test_nasdaq_archive_has_date_only_not_fake_publication_time(self):
+        raw=b'<table><tr><td>Nov 17, 2026</td><td>NASDAQ</td><td><a href="/TraderNews.aspx?id=DTN2026-28">Example initial public offering (IPO)</a></td></tr></table>'
+        r=e.nasdaq_archive(raw,NOW)[0]
+        self.assertEqual(r["publication_date"],"2026-11-17")
+        self.assertIsNone(r["published"])
+        self.assertEqual(r["event_types"],["IPO_LISTING"])

@@ -98,6 +98,7 @@ def jpx(raw, now):
 NASDAQ_TRADER = (
     ("Nasdaq equity trader alerts","https://www.nasdaqtrader.com/rss.aspx?categorylist=2&feed=currentheadlines"),
     ("Nasdaq regulatory alerts","https://www.nasdaqtrader.com/rss.aspx?categorylist=6&feed=currentheadlines"),
+    ("Nasdaq data technical alerts","https://www.nasdaqtrader.com/rss.aspx?categorylist=48&feed=currentheadlines"),
 )
 NYSE_IPO = "https://www.nyse.com/ipo-center/recent-ipo"
 
@@ -125,4 +126,34 @@ def nyse_ipo(raw, now):
             stage="PRICED_DEAL",advertised_exchange=cells[5]))
     if not header or not parsed:raise ValueError("NYSE_IPO_TABLE_SCHEMA_GAP")
     if not out:raise ValueError("NYSE_IPO_NO_RECENT_DATED_ROWS")
+    return out
+
+NASDAQ_ARCHIVE = "https://www.nasdaqtrader.com/Trader.aspx?cat_id=48&id=archiveheadlines"
+
+def nasdaq_archive(raw, now):
+    """Official dated index, not the individual issuer announcement."""
+    out=[]; dated=0
+    for row in table_rows(raw):
+        if len(row)<2:continue
+        day=None
+        for fmt in ("%b %d, %Y","%B %d, %Y","%m/%d/%Y","%Y-%m-%d"):
+            try:day=datetime.strptime(row[0][0],fmt).date();break
+            except ValueError:pass
+        if not day or day>now.date():continue
+        dated+=1
+        if (now.date()-day).days>30:continue
+        title=" ".join(cell[0] for cell in row[1:])
+        if "IPO_LISTING" not in classify(title):continue
+        for cell in row[1:]:
+            for href in cell[1]:
+                url=urljoin(NASDAQ_ARCHIVE,href)
+                u=urlsplit(url)
+                if u.scheme=="https" and u.hostname in ("www.nasdaqtrader.com","nasdaqtrader.com") and u.path.lower().endswith("tradernews.aspx") and u.query.startswith("id="):
+                    out.append(dict(title=title,url=url,published=None,summary="",
+                        publication_date=day.isoformat(),event_date=None,
+                        event_types=["IPO_LISTING"],source_origin="EXCHANGE"))
+                    break
+            else:continue
+            break
+    if not dated:raise ValueError("NASDAQ_ARCHIVE_SCHEMA_GAP")
     return out
