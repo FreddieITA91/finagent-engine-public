@@ -1,0 +1,40 @@
+name: Public offline regression
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'discovery/**/*.py'
+      - 'public_engine/**'
+      - 'tests/**'
+      - 'config/**'
+      - '.github/workflows/public-offline-qa.yml'
+  pull_request:
+    paths:
+      - 'discovery/**/*.py'
+      - 'public_engine/**'
+      - 'tests/**'
+      - 'config/**'
+      - '.github/workflows/public-offline-qa.yml'
+permissions:
+  contents: read
+concurrency:
+  group: public-offline-qa-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  offline:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile public code and run full public test inventory
+        run: |
+          python -m compileall -q discovery public_engine tests
+          python -m unittest discover -s tests -p 'test_*.py' -v
+# PUBLIC_SCOPE_ONLY: no private checkout, Sheets, OIDC, secrets or private input.
