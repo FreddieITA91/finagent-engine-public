@@ -52,7 +52,15 @@ def fetch_bytes(url, *, user_agent=None):
     u = urlparse(url)
     if u.scheme != "https" or not u.hostname:
         raise ValueError("ONLY_HTTPS_SOURCES")
-    headers = {"User-Agent": user_agent or READER_UA, "Accept": "application/xml,application/atom+xml,application/rss+xml,application/json;q=0.8"}
+    # Negotiate the actual public representation. XML-only Accept caused
+    # HTTP 406 on official plain-text/HTML exchange resources.
+    if u.path.lower().endswith(".txt"):
+        accept = "text/plain,*/*;q=0.5"
+    elif url in (event_sources.EURONEXT,event_sources.JPX,event_sources.NYSE_IPO,event_sources.NASDAQ_ARCHIVE):
+        accept = "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5"
+    else:
+        accept = "application/xml,application/atom+xml,application/rss+xml,application/json;q=0.9,*/*;q=0.5"
+    headers = {"User-Agent": user_agent or READER_UA, "Accept": accept}
     with urlopen(Request(url, headers=headers), timeout=18) as r:
         if int(r.status) != 200:
             raise ValueError(f"HTTP_{r.status}")

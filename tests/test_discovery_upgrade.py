@@ -75,3 +75,14 @@ class UpgradeTests(unittest.TestCase):
     def test_us_system_changes_empty_valid_file(self):
         raw=b"Symbol|Company Name|NASDAQ Action|BX Action|PSX Action|Effective Date|Primary Listing Market\nFile Creation Time: 1119202621:33|||||"
         self.assertEqual(e.us_system_changes(raw,NOW),[])
+
+    def test_public_exchange_content_negotiation(self):
+        from unittest.mock import patch, MagicMock
+        response=MagicMock()
+        response.__enter__.return_value.status=200
+        response.__enter__.return_value.read.return_value=b"fixture"
+        with patch.object(d,"urlopen",return_value=response) as request:
+            d.fetch_bytes(e.US_SYSTEM_CHANGES)
+            self.assertTrue(request.call_args.args[0].get_header("Accept").startswith("text/plain"))
+            d.fetch_bytes(e.NYSE_IPO)
+            self.assertTrue(request.call_args.args[0].get_header("Accept").startswith("text/html"))
