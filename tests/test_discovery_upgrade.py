@@ -62,3 +62,16 @@ class UpgradeTests(unittest.TestCase):
         self.assertEqual(r["publication_date"],"2026-11-17")
         self.assertIsNone(r["published"])
         self.assertEqual(r["event_types"],["IPO_LISTING"])
+
+    def test_us_system_changes_not_ipo_and_freshness(self):
+        raw=b"Symbol|Company Name|NASDAQ Action|BX Action|PSX Action|Effective Date|Primary Listing Market\nEX|Example|Add|Add|Add|11/20/2026|N\nFile Creation Time: 1119202621:33|||||"
+        r=e.us_system_changes(raw,NOW)[0]
+        self.assertEqual(r["stage"],"SYSTEM_CHANGE_NOT_IPO")
+        self.assertEqual(r["event_types"],["TRADING_SYSTEM_CHANGE"])
+        self.assertEqual(r["primary_listing_market_code"],"N")
+        self.assertIsNone(r["published"])
+        for bad in (raw.replace(b"11192026",b"11012026"),raw.replace(b"|Add|",b"|Fake|",1),raw.split(b"File Creation Time")[0]):
+            with self.assertRaises(ValueError):e.us_system_changes(bad,NOW)
+    def test_us_system_changes_empty_valid_file(self):
+        raw=b"Symbol|Company Name|NASDAQ Action|BX Action|PSX Action|Effective Date|Primary Listing Market\nFile Creation Time: 1119202621:33|||||"
+        self.assertEqual(e.us_system_changes(raw,NOW),[])

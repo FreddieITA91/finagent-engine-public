@@ -348,7 +348,8 @@ def collect_events(as_of, *, reader=fetch_bytes, now=None, sec_user_agent=None):
     for name, url, parser in (("Euronext official press releases",event_sources.EURONEXT,event_sources.euronext),
                               ("JPX official listings",event_sources.JPX,event_sources.jpx),
                               ("NYSE IPO Center priced deals",event_sources.NYSE_IPO,event_sources.nyse_ipo),
-                              ("Nasdaq data technical archive",event_sources.NASDAQ_ARCHIVE,event_sources.nasdaq_archive)):
+                              ("Nasdaq data technical archive",event_sources.NASDAQ_ARCHIVE,event_sources.nasdaq_archive),
+                              ("US official trading system changes",event_sources.US_SYSTEM_CHANGES,event_sources.us_system_changes)):
         try:
             raw_rows=parser(reader(url),now)
             count=0

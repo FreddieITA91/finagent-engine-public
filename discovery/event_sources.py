@@ -157,3 +157,42 @@ def nasdaq_archive(raw, now):
             break
     if not dated:raise ValueError("NASDAQ_ARCHIVE_SCHEMA_GAP")
     return out
+
+# Official Nasdaq Trader cross-market trading system changes; not an IPO calendar.
+US_SYSTEM_CHANGES = "https://www.nasdaqtrader.com/dynamic/SymDir/TradingSystemAddsDeletes.txt"
+
+def us_system_changes(raw, now):
+    from zoneinfo import ZoneInfo
+    lines=raw.decode("utf-8-sig").splitlines()
+    header=["Symbol","Company Name","NASDAQ Action","BX Action","PSX Action","Effective Date","Primary Listing Market"]
+    if len(lines)<2 or lines[0].split("|")!=header:
+        raise ValueError("US_SYSTEM_HEADER_GAP")
+    footer=re.fullmatch(r"File Creation Time: (\d{8}\d{2}:\d{2})\|*",lines[-1].strip())
+    if not footer:raise ValueError("US_SYSTEM_TIMESTAMP_GAP")
+    stamp=datetime.strptime(footer.group(1),"%m%d%Y%H:%M").replace(tzinfo=ZoneInfo("America/New_York"))
+    age=now-stamp
+    if not -timedelta(minutes=5)<=age<=timedelta(days=4):
+        raise ValueError("US_SYSTEM_STALE_OR_FUTURE")
+    seen=set();out=[]
+    for line in lines[1:-1]:
+        fields=line.split("|")
+        if len(fields)!=7:raise ValueError("US_SYSTEM_ROW_GAP")
+        symbol,name,a,b,c,when,market=fields
+        if not re.fullmatch(r"[A-Za-z0-9.=$+\-]{1,20}",symbol) or not name or not re.fullmatch(r"[A-Z]",market):
+            raise ValueError("US_SYSTEM_IDENTITY_GAP")
+        actions=[a,b,c]
+        if any(x not in ("Add","Delete","") for x in actions) or not any(actions):
+            raise ValueError("US_SYSTEM_ACTION_GAP")
+        day=datetime.strptime(when,"%m/%d/%Y").date()
+        if not -30<=(day-now.astimezone(ZoneInfo("America/New_York")).date()).days<=30:
+            raise ValueError("US_SYSTEM_EFFECTIVE_DATE_GAP")
+        key=(symbol,when,market,tuple(actions))
+        if key in seen:raise ValueError("US_SYSTEM_DUPLICATE")
+        seen.add(key)
+        out.append(dict(title="US trading system change: "+symbol+" ("+name+") "+"/".join(actions),
+            url=US_SYSTEM_CHANGES,published=None,summary="",issuer=name,proposed_ticker=symbol,
+            event_date=day.isoformat(),publication_date=None,primary_listing_market_code=market,
+            event_types=["TRADING_SYSTEM_CHANGE"],source_origin="EXCHANGE",
+            stage="SYSTEM_CHANGE_NOT_IPO",system_actions=dict(NASDAQ=a,BX=b,PSX=c),
+            source_file_created_at=stamp.isoformat()))
+    return out
