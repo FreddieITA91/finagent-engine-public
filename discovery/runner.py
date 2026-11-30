@@ -56,7 +56,7 @@ def fetch_bytes(url, *, user_agent=None):
     # HTTP 406 on official plain-text/HTML exchange resources.
     if u.path.lower().endswith(".txt"):
         accept = "text/plain,*/*;q=0.5"
-    elif url in (event_sources.EURONEXT,event_sources.JPX,event_sources.NYSE_IPO,event_sources.NASDAQ_ARCHIVE):
+    elif url in (event_sources.EURONEXT,event_sources.JPX,event_sources.NYSE_IPO,event_sources.NASDAQ_ARCHIVE,event_sources.US_IPO_SECONDARY,event_sources.US_IPO_RECENT):
         accept = "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5"
     else:
         accept = "application/xml,application/atom+xml,application/rss+xml,application/json;q=0.9,*/*;q=0.5"
@@ -374,6 +374,26 @@ def collect_events(as_of, *, reader=fetch_bytes, now=None, sec_user_agent=None):
             result["coverage"].append(dict(source=name,url=url,status="OK",count=count))
         except Exception as exc:
             result["coverage"].append(dict(source=name,url=url,status="ERROR",reason=type(exc).__name__+": "+scrub(exc,80)))
+    # Secondary fallback: calendar estimates and reported recent deals are
+    # never exchange attestations. Keep primary-source errors visible.
+    for name,url,recent in (("Stock Analysis upcoming IPOs",event_sources.US_IPO_SECONDARY,False),
+                            ("Stock Analysis recent IPOs",event_sources.US_IPO_RECENT,True)):
+        try:
+            raw_rows=event_sources.secondary_ipo(reader(url),now,recent=recent)
+            count=0
+            for raw in raw_rows:
+                extra={k:v for k,v in raw.items() if k not in ("title","url","published","summary")}
+                lead=signal(raw,name,"IPO_CALENDAR_LEAD",**extra,
+                    observed_at=now.isoformat(),issuer_and_ticker_verified=False,
+                    isin_verified=False,event_date_verified=False,price_verified=False,
+                    listing_date_verified=False,source_verification_required=True,
+                    next_action="Verify issuer prospectus and actual exchange listing; secondary calendar date is not a confirmed event.")
+                if lead:
+                    lead["signal_id"]=hashlib.sha256((name+"|"+raw["title"]+"|"+raw["event_date"]).encode()).hexdigest()[:18]
+                    result["records"].append(lead);count+=1
+            result["coverage"].append(dict(source=name,url=url,status="OK",count=count))
+        except Exception as exc:
+            result["coverage"].append(dict(source=name,url=url,status="ERROR",reason=type(exc).__name__))
     # Exchange-published trader alerts remain separate from SEC filings and IPO calendar.
     for name,url in event_sources.NASDAQ_TRADER:
         try:

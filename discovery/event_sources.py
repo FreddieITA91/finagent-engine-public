@@ -196,3 +196,45 @@ def us_system_changes(raw, now):
             stage="SYSTEM_CHANGE_NOT_IPO",system_actions=dict(NASDAQ=a,BX=b,PSX=c),
             source_file_created_at=stamp.isoformat()))
     return out
+
+# Secondary public calendar; estimated dates, never confirmed listings.
+US_IPO_SECONDARY = "https://stockanalysis.com/ipos/calendar/"
+US_IPO_RECENT = "https://stockanalysis.com/ipos/"
+
+def secondary_ipo(raw, now, *, recent=False):
+    """Bounded public HTML table; an empty/unrecognized table stays a gap."""
+    out=[]; seen=set(); header=False; parsed=0
+    for row in table_rows(raw):
+        cells=[c[0] for c in row]
+        expected=["IPO Date","Symbol","Company Name","IPO Price" if recent else "Exchange"]
+        if cells[:4]==expected:
+            header=True
+            continue
+        if not header or len(cells)<4:
+            continue
+        try:
+            day=datetime.strptime(cells[0],"%b %d, %Y").date()
+        except ValueError:
+            continue
+        ticker,name=cells[1:3]
+        if not re.fullmatch(r"[A-Za-z0-9.\-]{1,20}",ticker) or not name:
+            raise ValueError("SECONDARY_IPO_ROW_GAP")
+        parsed+=1
+        delta=(day-now.date()).days
+        if (recent and not -30<=delta<=0) or (not recent and not 0<=delta<=65):
+            continue
+        market=None if recent else cells[3]
+        if not recent and not market:
+            raise ValueError("SECONDARY_IPO_MARKET_GAP")
+        key=(day,ticker,name)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(dict(title="US IPO secondary calendar: "+name+" ("+ticker+")",
+            url=US_IPO_RECENT if recent else US_IPO_SECONDARY,published=None,summary="",
+            publication_date=None,event_date=day.isoformat(),issuer=name,proposed_ticker=ticker,
+            advertised_exchange=market,event_types=["IPO_LISTING"],source_origin="SECONDARY",
+            stage="REPORTED_RECENT_UNVERIFIED" if recent else "EXPECTED_DATE_UNVERIFIED"))
+    if not header or not parsed or not out:
+        raise ValueError("SECONDARY_IPO_DATED_COVERAGE_GAP")
+    return out
