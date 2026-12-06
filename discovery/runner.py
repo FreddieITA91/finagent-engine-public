@@ -580,6 +580,17 @@ def merge(as_of, paths):
     for path in paths:
         p = Path(path)
         mode = p.stem
+        if mode == "etf_roles":
+            from discovery.etf_roles import brief
+            try:
+                payload = json.loads(p.read_text(encoding="utf8"))
+                if brief(payload, as_of)["status"] != "GAP" or (payload.get("status") == "GAP"
+                        and payload.get("as_of") == as_of and payload.get("private_data_used") is False
+                        and payload.get("trade_recommendations") is False and payload.get("records") == []):
+                    result["instrument_alternatives"] = payload
+            except (OSError, ValueError, TypeError, AttributeError):
+                pass  # do not change the legacy three-channel contract
+            continue
         try:
             item = json.loads(p.read_text(encoding="utf8"))
             if item.get("mode") != mode or item.get("schema") != VERSION or item.get("as_of") != as_of:
@@ -616,7 +627,7 @@ def write_json(path, payload):
 
 def main(argv=None):
     p = argparse.ArgumentParser()
-    p.add_argument("--mode", choices=("learning", "events", "movers", "merge"), required=True)
+    p.add_argument("--mode", choices=("learning", "events", "movers", "etf_roles", "merge"), required=True)
     p.add_argument("--as-of", required=True, help="UTC collection date YYYY-MM-DD")
     p.add_argument("--out", required=True)
     p.add_argument("--universe", default="config/discovery_universe.json")
@@ -630,6 +641,9 @@ def main(argv=None):
     elif a.mode == "movers":
         symbols = json.loads(Path(a.universe).read_text(encoding="utf8"))["symbols"]
         output = collect_movers(a.as_of, symbols)
+    elif a.mode == "etf_roles":
+        from discovery.etf_roles import collect
+        output = collect(a.as_of)
     else:
         if not a.inputs:
             p.error("--inputs required for merge")

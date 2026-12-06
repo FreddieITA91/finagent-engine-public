@@ -1,4 +1,4 @@
-name: FinAgent public discovery (3 parallel research channels)
+name: FinAgent public discovery (3 research channels and ETF roles)
 
 on:
   workflow_dispatch:
@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [learning, events, movers]
+        mode: [learning, events, movers, etf_roles]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,6 +37,9 @@ jobs:
           python-version: '3.11'
       - name: Verify collector unit tests
         run: python -m unittest discover -s tests -v
+      - name: Enable issuer KID verification
+        if: matrix.mode == 'etf_roles'
+        run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils)
       - name: Collect dated public signals
         env:
           SEC_USER_AGENT: ${{ matrix.mode == 'events' && (secrets.SEC_USER_AGENT || vars.SEC_USER_AGENT) || '' }}
@@ -71,16 +74,17 @@ jobs:
           pattern: finagent-discovery-*
           merge-multiple: true
           path: out
-      - name: Assemble and validate exact-session three-channel input
+      - name: Assemble and validate dated discovery and ETF role input
         run: |
           python -m discovery.runner --mode merge \
             --as-of "$(date -u +%F)" \
-            --inputs out/learning.json out/events.json out/movers.json \
+            --inputs out/learning.json out/events.json out/movers.json out/etf_roles.json \
             --out out/latest.json
           python - <<'PY'
           import json
           p=json.load(open('out/latest.json', encoding='utf8'))
           print('DISCOVERY_STATUS='+p['status'])
+          print('ETF_ROLE_STATUS='+p.get('instrument_alternatives',{}).get('status','GAP'))
           print('COVERAGE_COUNTS='+json.dumps(p['coverage_counts'], sort_keys=True))
           for k in ('learning','events','movers'):
               d=p['channels'][k]
