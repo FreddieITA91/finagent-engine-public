@@ -21,9 +21,9 @@ def reader(url):
     if url==INDICES:
         return f'<option value="91">{INDEX_A}</option><option value="307">{INDEX_B}</option><option value="2">FTSE All World ESG</option>'
     if 'indexBenchmark=91' in url:
-        return anchor(A,'Provider A Global All-Cap UCITS ETF USD Acc')*2+anchor(A,'Provider A Global All-Cap UCITS ETF USD Acc','XAMS')
+        return anchor(A,'Provider A Global All-Cap UCITS ETF')*2+anchor(A,'Provider A Global All-Cap UCITS ETF','XAMS')
     if 'indexBenchmark=307' in url:
-        return anchor(B,'Provider B All Country World Investable Market UCITS ETF Acc')
+        return anchor(B,'Provider B All Country World Investable Market UCITS ETF')
     if f'/{A}-ETFP' in url:
         i,t,e,f=A,'VALL','Issuer A','0,19%'
     elif f'/{B}-ETFP' in url:
@@ -31,7 +31,7 @@ def reader(url):
     else:
         raise AssertionError('unexpected URL '+url)
     rows=[('Codice Isin',i),('Tipo strumento','ETF'),('Codice Alfanumerico',t),('Emittente',e),
-          ('Commissioni totali annue',f),('Prezzo di riferimento','10,01 - 04/12/26 17.55.00')]
+          ('Commissioni totali annue',f),('Dividendi','CAPITALIZED'),('Prezzo di riferimento','10,01 - 04/12/26 17.55.00')]
     url=KID if i==A else KID.replace('-a.pdf','-b.pdf')
     return '<table>'+''.join(f'<tr><td><strong>{k}</strong></td><td>{v}</td></tr>' for k,v in rows)+f'</table><a href="{url}">KID</a>'
 
@@ -68,6 +68,42 @@ class TestRole(unittest.TestCase):
         self.assertEqual(kid_cost(pdf(KID),A),.07)
         with self.assertRaises(ValueError):kid_cost(pdf(KID),B)
         with self.assertRaises(ValueError):kid_cost(pdf(KID)+'\nManagement fees and other 0.98%',A)
+
+    def test_blind_second_pair_from_ordinary_exchange_titles(self):
+        webb,fwra="IE0003XJA0J9","IE000716YHJ7"
+        seen=[]
+        def tape(url):
+            seen.append(url)
+            if url==INDICES:
+                return ('<option value="45151">Solactive Gbs Global Markets Large &amp; Mid Cap</option>'
+                    '<option value="20951">Ftse All World Index Usd Net Of Tax</option>')
+            if 'indexBenchmark=45151' in url:return anchor(webb,'Amundi Prime All Country World Ucits Etf')
+            if 'indexBenchmark=20951' in url:return anchor(fwra,'Invesco Ftse-All World Ucits Etf')
+            if webb in url:
+                return reader(HOST+f'/{A}-ETFP').replace(A,webb).replace('VALL','WEBN')
+            if fwra in url:
+                return reader(HOST+f'/{B}-ETFP').replace(B,fwra).replace('IMIE','FWRA')
+            raise AssertionError('unexpected URL '+url)
+        p=self.collect(tape,None)
+        self.assertEqual({r['symbol'] for r in p['records']},{'WEBN','FWRA'})
+        self.assertTrue(all(r['distribution_policy']=='ACCUMULATING_VERIFIED_EXCHANGE' for r in p['records']))
+        self.assertFalse(any(i in u for i in (webb,fwra) for u in seen[:3]))
+
+    def test_structured_distribution_overrides_title(self):
+        def mismatched(url):
+            html=reader(url)
+            if '/' + A + '-ETFP' in url:return html.replace("CAPITALIZED","DISTRIBUTED")
+            if 'indexBenchmark=91' in url:return html.replace("UCITS ETF","UCITS ETF Acc")
+            return html
+        result=self.collect(mismatched)
+        self.assertEqual({r['isin'] for r in result["records"]},{B})
+        self.assertEqual(result["distributing_classes_excluded"],1)
+
+    def test_missing_distribution_not_guessed(self):
+        def missing(url):
+            html=reader(url)
+            return html.replace("CAPITALIZED","") if '/' + A + '-ETFP' in url else html
+        self.assertEqual(self.collect(missing)["status"],"PARTIAL")
 
     def test_bad_kid_not_turned_into_verified_cost(self):
         p=self.collect(pdf_read=lambda _: 'Missing identity')

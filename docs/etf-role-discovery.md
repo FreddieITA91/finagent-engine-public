@@ -27,3 +27,8 @@ The exchange reference close is dated, not a quote or spread. No personal data,
 holdings, PAC availability, switch taxes, current spreads or orders are collected.
 Do not promote these public research leads to a sell/buy/switch decision without
 private comparison and separate validation of the unresolved costs.
+
+Accumulation is verified against the listing's structured dividend policy,
+not inferred from a search title. Distributing classes are excluded; absent
+or unfamiliar policy values are recorded as uncovered. Only issuer KIDs served
+from approved ETFplus document locations are used as dated fee evidence.

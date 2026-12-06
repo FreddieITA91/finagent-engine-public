@@ -35,10 +35,15 @@ class _NoRedirect(HTTPRedirectHandler):
     def redirect_request(self, *args, **kwargs):
         return None
 
+def kid_url(url):
+    if not isinstance(url,str):return False
+    u=urlsplit(url)
+    return (u.scheme=="https" and u.netloc=="www.borsaitaliana.it" and not u.query and not u.fragment
+        and bool(re.fullmatch(r"/(?:CAETF/[\w-]+(?:KID|KIID)[\w-]*|etp-listing/[\w-]+-(?:KID|KIID)-[A-Za-z0-9_=-]+)\.pdf",u.path,re.I)))
+
 def _request(url, pdf=False):
     u = urlsplit(url)
-    if u.scheme != 'https' or u.netloc != 'www.borsaitaliana.it' or not (re.fullmatch(r'/CAETF/[\w-]+(?:KID|KIID)[\w-]*\.pdf',u.path,re.I) if pdf
-                           else u.path.startswith('/borsa/etf')):
+    if u.scheme != 'https' or u.netloc != 'www.borsaitaliana.it' or not (kid_url(url) if pdf else u.path.startswith('/borsa/etf')):
         raise ValueError("SOURCE_URL_REJECTED")
     req = Request(url, headers={"User-Agent": "FinAgent-public-research/1.0", "Accept": "application/pdf" if pdf else "text/html"})
     with build_opener(_NoRedirect()).open(req, timeout=7) as res:
@@ -60,7 +65,7 @@ def fetch_kid(url):
 def kid_cost(text,isin):
     if not re.search(r"\b"+re.escape(isin)+r"\b",text.split("\f",1)[0]):
         raise ValueError("KID_IDENTITY_GAP")
-    line=r"(?:commissioni di gestione e altri costi|management fees and other)\s+(\d{1,2}[.,]\d{1,4})\s*%"
+    line=r"(?:commissioni di gestione e altri(?: costi)?|management fees and other)\s+(\d{1,2}[.,]\d{1,4})\s*%"
     values={float(v.replace(",", ".")) for v in re.findall(line,text,re.I)}
     if len(values)!=1 or not 0<=next(iter(values))<5:
         raise ValueError("KID_COST_MISSING_OR_AMBIGUOUS")
@@ -87,7 +92,7 @@ class Html(HTMLParser):
 
 def eligible_title(title):
     t = words(title)
-    return bool(re.search(r"\b(acc|accumulating|accumulazione)\b",t) and "ucits etf" in t
+    return bool("ucits etf" in t
                 and not re.search(r"\b(short|leveraged|inverse|hedged|active|swap|income)\b",t))
 
 def listing(html):
@@ -114,12 +119,11 @@ def quote(source, isin):
     px=re.fullmatch(r"([\d.,]+)\s*-\s*(\d{2}/\d{2}/\d{2})\s+\d{2}[.:]\d{2}[.:]\d{2}",fields.get("Prezzo di riferimento",""))
     docs=[]
     for href,_ in h.links:
-        u=urlsplit(href)
-        if (u.scheme=="https" and u.netloc=="www.borsaitaliana.it" and
-            re.fullmatch(r"/CAETF/[\w-]+(?:KID|KIID)[\w-]*\.pdf",u.path,re.I)):
+        if kid_url(href):
             docs.append(href)
     return dict(symbol=symbol,issuer=issuer,listing_currency="EUR",
         fund_currency=fields.get("Valuta di Denominazione"),
+        distributions=words(fields.get("Dividendi","")),
         exchange_annual_charge_pct=float(fee[1].replace(",",".")) if fee else None,
         charge_status="EXCHANGE_VALUE_CHECK_LATEST_ISSUER_KID" if fee else "CHARGE_NOT_FOUND",
         reference_close_eur=float(px[1].replace(".","").replace(",",".")) if px else None,
@@ -192,6 +196,12 @@ def collect(as_of, *, reader=fetch, kid_reader=fetch_kid, concurrent=True):
         url=HOST+f"/borsa/etf/scheda/{i}-ETFP.html?lang=it"
         try:
             q=quote(get(url),i)
+            distribution=q.pop("distributions")
+            if distribution in {"distributed","distributing","distribuzione","distribuiti","semiannual","quaterly","quarterly","annual","monthly"}:
+                return None,dict(source=url,status="OK",excluded="DISTRIBUTING_CLASS")
+            if distribution not in {"capitalized","capitalised","accumulating","accumulazione","capitalizzati"}:
+                return None,dict(source=url,status="PARTIAL",reason="DISTRIBUTION_POLICY_UNVERIFIED")
+            q["distribution_policy"]="ACCUMULATING_VERIFIED_EXCHANGE"
             # Do not backfill a future quote into a dated scan.
             if q['reference_close_date'] and date.fromisoformat(q['reference_close_date'])>cut:
                 q.update(reference_close_eur=None,reference_close_date=None)
@@ -217,6 +227,7 @@ def collect(as_of, *, reader=fetch, kid_reader=fetch_kid, concurrent=True):
     if not hits:coverage("role_candidates","EMPTY",count=0)
     out["records"].sort(key=lambda row:(row["breadth"],row["issuer"].casefold(),row["isin"]))
     out["n_records"]=len(out["records"])
+    out["distributing_classes_excluded"]=sum(v.get("excluded")=="DISTRIBUTING_CLASS" for v in out["coverage"])
     out["kid_verified_count"]=sum(r["kid_annual_charge_pct"] is not None for r in out["records"])
     out["kid_exchange_conflict_count"]=sum(r["charge_status"]=="KID_EXCHANGE_CONFLICT" for r in out["records"])
     out["charge_validation_complete"]=out["n_records"]>0 and out["n_records"]==out["kid_verified_count"]
@@ -252,8 +263,7 @@ def brief(payload, collection):
         cost=r.get("kid_annual_charge_pct")
         if cost is not None and (type(cost) not in (int,float) or not 0<=cost<5):return gap
         kid=r.get("kid_charge_source")
-        if cost is not None and (not isinstance(kid,str) or not re.fullmatch(
-                r"https://www\.borsaitaliana\.it/CAETF/[\w-]+(?:KID|KIID)[\w-]*\.pdf",kid,re.I)):
+        if cost is not None and not kid_url(kid):
             return gap
         close=r.get("reference_close_date")
         try:
@@ -261,7 +271,7 @@ def brief(payload, collection):
         except (TypeError,ValueError):return gap
         fields=("isin","title","symbol","issuer","breadth","benchmark","listing_url","record_status",
                 "kid_annual_charge_pct","kid_charge_source","exchange_annual_charge_pct",
-                "charge_status","reference_close_eur","reference_close_date")
+                "charge_status","reference_close_eur","reference_close_date","distribution_policy")
         candidates.append({k:r.get(k) for k in fields})
     sources=payload.get("coverage",[])
     if not isinstance(sources,list) or len(sources)>100 or any(not isinstance(s,dict) for s in sources):
