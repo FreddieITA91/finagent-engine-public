@@ -1,0 +1,166 @@
+[
+  {
+    "body_count": 3878,
+    "currency_labels": {
+      "EUR": 3582,
+      "GBP": 2,
+      "NOK": 291,
+      "USD": 3
+    },
+    "group": "EQUITY",
+    "header": [
+      "Name",
+      "ISIN",
+      "Symbol",
+      "Market",
+      "Currency",
+      "Open Price",
+      "High Price",
+      "low Price",
+      "last Price",
+      "last Trade MIC Time",
+      "Time Zone",
+      "Volume",
+      "Turnover",
+      "Closing Price",
+      "Closing Price DateTime"
+    ],
+    "market_labels": {
+      "EuroTLX": 414,
+      "Euronext Access Brussels": 8,
+      "Euronext Access Dublin": 2,
+      "Euronext Access Lisbon": 15,
+      "Euronext Access Paris": 137,
+      "Euronext Amsterdam": 116,
+      "Euronext Amsterdam, Brussels": 5,
+      "Euronext Amsterdam, Brussels, Paris": 1,
+      "Euronext Amsterdam, Paris": 1,
+      "Euronext Brussels": 92,
+      "Euronext Brussels, Amsterdam": 4,
+      "Euronext Brussels, Amsterdam, Paris": 2,
+      "Euronext Brussels, Paris": 6,
+      "Euronext Dublin": 15,
+      "Euronext Expand Oslo": 10,
+      "Euronext Expert Market": 74,
+      "Euronext Global Equity Market": 1004,
+      "Euronext Growth Brussels": 5,
+      "Euronext Growth Brussels, Paris": 1,
+      "Euronext Growth Dublin": 7,
+      "Euronext Growth Lisbon": 1,
+      "Euronext Growth Milan": 235,
+      "Euronext Growth Oslo": 85,
+      "Euronext Growth Paris": 292,
+      "Euronext Growth Paris, Brussels": 1,
+      "Euronext Lisbon": 32,
+      "Euronext Milan": 200,
+      "Euronext Paris": 322,
+      "Euronext Paris, Amsterdam": 1,
+      "Euronext Paris, Amsterdam, Brussels": 2,
+      "Euronext Paris, Brussels": 3,
+      "Oslo B\u00f8rs": 196,
+      "Trading After Hours": 589
+    },
+    "row_widths": {
+      "15": 3878
+    },
+    "source": "https://live.euronext.com/en/pd_es/data/stocks/download?mics=dm_all_stock&initialLetter=&fe_type=csv&fe_decimal_separator=.&fe_date_format=d%2Fm%2FY"
+  },
+  {
+    "body_count": 2121,
+    "currency_labels": {
+      "EUR": 2121
+    },
+    "group": "ETP",
+    "header": [
+      "Name",
+      "ISIN",
+      "Symbol",
+      "Market",
+      "Currency",
+      "Open Price",
+      "High Price",
+      "low Price",
+      "last Price",
+      "last Trade MIC Time",
+      "Time Zone",
+      "Volume",
+      "Turnover",
+      "Closing Price",
+      "Closing Price DateTime"
+    ],
+    "market_labels": {
+      "ETF Plus": 2121
+    },
+    "row_widths": {
+      "15": 2121
+    },
+    "source": "https://live.euronext.com/en/pd_es/data/track/download?mics=ETFP&initialLetter=&fe_type=csv&fe_decimal_separator=.&fe_date_format=d%2Fm%2FY"
+  },
+  {
+    "body_count": 705,
+    "currency_labels": {
+      "EUR": 705
+    },
+    "group": "ETP",
+    "header": [
+      "Name",
+      "ISIN",
+      "Symbol",
+      "Market",
+      "Currency",
+      "Open Price",
+      "High Price",
+      "low Price",
+      "last Price",
+      "last Trade MIC Time",
+      "Time Zone",
+      "Volume",
+      "Turnover",
+      "Closing Price",
+      "Closing Price DateTime"
+    ],
+    "market_labels": {
+      "Euronext Amsterdam, Paris": 29,
+      "Euronext Paris": 672,
+      "Euronext Paris, Amsterdam": 4
+    },
+    "row_widths": {
+      "15": 705
+    },
+    "source": "https://live.euronext.com/en/pd_es/data/track/download?mics=XPAR&initialLetter=&fe_type=csv&fe_decimal_separator=.&fe_date_format=d%2Fm%2FY"
+  },
+  {
+    "body_count": 363,
+    "currency_labels": {
+      "EUR": 363
+    },
+    "group": "ETP",
+    "header": [
+      "Name",
+      "ISIN",
+      "Symbol",
+      "Market",
+      "Currency",
+      "Open Price",
+      "High Price",
+      "low Price",
+      "last Price",
+      "last Trade MIC Time",
+      "Time Zone",
+      "Volume",
+      "Turnover",
+      "Closing Price",
+      "Closing Price DateTime"
+    ],
+    "market_labels": {
+      "Euronext Amsterdam": 319,
+      "Euronext Amsterdam, Brussels": 11,
+      "Euronext Amsterdam, Paris": 29,
+      "Euronext Paris, Amsterdam": 4
+    },
+    "row_widths": {
+      "15": 363
+    },
+    "source": "https://live.euronext.com/en/pd_es/data/track/download?mics=XAMS&initialLetter=&fe_type=csv&fe_decimal_separator=.&fe_date_format=d%2Fm%2FY"
+  }
+]
