@@ -1,0 +1,1551 @@
+{
+  "attempted_count": 103,
+  "attempted_symbols_sha256": "cda2b001bfb73386286ddbf0502b6498a755dfbb05db203e79c3917507f5e570",
+  "configured_symbols": 103,
+  "directory_sources": [
+    {
+      "matches": 65,
+      "sha256": "1c6e7ba747817676cfd0301a3a9b2bad3a4f557ca1de71df120d69589c160abc",
+      "status": "OK",
+      "url": "https://live.euronext.com/en/pd_es/data/stocks/download?mics=dm_all_stock&initialLetter=&fe_type=csv&fe_decimal_separator=.&fe_date_format=d%2Fm%2FY"
+    },
+    {
+      "matches": 0,
+      "sha256": "245dd3ad620957d3eb7c835219c29d29794f914f2444e8dbeb4650f7e58ba774",
+      "status": "NO_MATCHING_LISTINGS",
+      "url": "https://live.euronext.com/en/pd_es/data/track/download?mics=ETFP&initialLetter=&fe_type=csv&fe_decimal_separator=.&fe_date_format=d%2Fm%2FY"
+    },
+    {
+      "matches": 0,
+      "sha256": "7da54bce4312dbbe1d09ff41b339b13990fad949ba89a45f3764729c0abd2bca",
+      "status": "NO_MATCHING_LISTINGS",
+      "url": "https://live.euronext.com/en/pd_es/data/track/download?mics=XPAR&initialLetter=&fe_type=csv&fe_decimal_separator=.&fe_date_format=d%2Fm%2FY"
+    },
+    {
+      "matches": 0,
+      "sha256": "7b66f76b09a008fa7afcd692c0afa14937ca9b62efb07b72b3167980b330b82d",
+      "status": "NO_MATCHING_LISTINGS",
+      "url": "https://live.euronext.com/en/pd_es/data/track/download?mics=XAMS&initialLetter=&fe_type=csv&fe_decimal_separator=.&fe_date_format=d%2Fm%2FY"
+    }
+  ],
+  "exact_adjusted_count": 64,
+  "exact_raw_count": 64,
+  "generated_utc": "2026-12-07T14:52:45.211402+00:00",
+  "historical_prices_published": false,
+  "mapped_listings": 65,
+  "prices_published": false,
+  "private_data_used": false,
+  "provider_stop": false,
+  "request_plan_sha256": "94d2fa6e4c85b1b88f6b56758ecdb98df0ed6912942e3a0165f41acf8b4da6e1",
+  "rows": [
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "US0378331005",
+        "mic": "BGEM",
+        "symbol": "1AAPL.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "b3651f57182b244a9ae1d8599cc8cf3917649595bbf78c3b57adb391cb5cfeff",
+      "status": "ACQUIRED",
+      "symbol": "1AAPL.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "US0079031078",
+        "mic": "BGEM",
+        "symbol": "1AMD.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "1052661b38ed65a52f88859e92d4450bf0c9eefe58eaa7d328b6b377878b238f",
+      "status": "ACQUIRED",
+      "symbol": "1AMD.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "US0231351067",
+        "mic": "BGEM",
+        "symbol": "1AMZN.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "2c48d299d6f8cf44e072876d009487c5bc9aee45060bebf06acebfb3dc30bab6",
+      "status": "ACQUIRED",
+      "symbol": "1AMZN.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "http_status": 404,
+      "identity": {
+        "currency": "EUR",
+        "isin": "US03703U1079",
+        "mic": "BGEM",
+        "symbol": "1ANT.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "reason": "HTTPError",
+      "session": "2026-12-04",
+      "status": "PROVIDER_GAP",
+      "symbol": "1ANT.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "US11135F1012",
+        "mic": "BGEM",
+        "symbol": "1AVGO.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "5d36e30f1e07a63f431008772cee45c6cb62cd98c2f17ab1c9dc12525862fec7",
+      "status": "ACQUIRED",
+      "symbol": "1AVGO.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "US0970231058",
+        "mic": "BGEM",
+        "symbol": "1BA.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "acdae8c0af44dea31b4411991ea7ebd1080868bcb6427ca42532ba09a781cc81",
+      "status": "ACQUIRED",
+      "symbol": "1BA.MI"
+    },
+    {
+      "adjusted_observations": 493,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "US1491231015",
+        "mic": "BGEM",
+        "symbol": "1CAT.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "4e0e4ecf668a8bc3d3c1e1f82bf6c7ca941c0dfc9f7e5215c599e33067fb5438",
+      "status": "ACQUIRED",
+      "symbol": "1CAT.MI"
+    },
+    {
+      "adjusted_observations": 523,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "US22788C1053",
+        "mic": "BGEM",
+        "symbol": "1CRWD.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "0fb1b443aacf0b283e321e23541d87c59325c8c25fc3bc6a798544234e6aca02",
+      "status": "ACQUIRED",
+      "symbol": "1CRWD.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "US1667641005",
+        "mic": "BGEM",
+        "symbol": "1CVX.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "c55c2cc2db469fa2bdcbf18b252777d3f016455338d357c2112ca84c855561d3",
+      "status": "ACQUIRED",
+      "symbol": "1CVX.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "US02079K3059",
+        "mic": "BGEM",
+        "symbol": "1GOOGL.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "ce1af851a438e3fb802fee9163e10472e774dc949eaff170cee6eb428f5c55b2",
+      "status": "ACQUIRED",
+      "symbol": "1GOOGL.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "US4592001014",
+        "mic": "BGEM",
+        "symbol": "1IBM.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "253850e3ea0107d61dbe5d93ed16b829b165e8d17cc3c0e2ef84fb848a3b7d09",
+      "status": "ACQUIRED",
+      "symbol": "1IBM.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "US4781601046",
+        "mic": "BGEM",
+        "symbol": "1JNJ.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "ad298e802e41ea62ae3142e18b404c414ac312697f9d66fef7fcc26522a7e398",
+      "status": "ACQUIRED",
+      "symbol": "1JNJ.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "US46625H1005",
+        "mic": "BGEM",
+        "symbol": "1JPM.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "e347a6b9ffd773d30f944b7bf4fab5c49d558f4a1d5b9330c29964a4db52dbf9",
+      "status": "ACQUIRED",
+      "symbol": "1JPM.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "US5324571083",
+        "mic": "BGEM",
+        "symbol": "1LLY.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "d891416c991c1740fd5af2ecc99eef28cb15b4c69434187dfb0f0d25f4fcf385",
+      "status": "ACQUIRED",
+      "symbol": "1LLY.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "US57636Q1040",
+        "mic": "BGEM",
+        "symbol": "1MA.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "ce49582386ee565e661d010b6604d2933c2439176f494ed4a3e090751978e712",
+      "status": "ACQUIRED",
+      "symbol": "1MA.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "http_status": 404,
+      "identity": null,
+      "reason": "HTTPError",
+      "session": "2026-12-04",
+      "status": "PROVIDER_GAP",
+      "symbol": "1META.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "US5949181045",
+        "mic": "BGEM",
+        "symbol": "1MSFT.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "9ebfa16591949faca90beeda01000169cbc30a6aca66fca2624460d6ce713eba",
+      "status": "ACQUIRED",
+      "symbol": "1MSFT.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "US64110L1061",
+        "mic": "BGEM",
+        "symbol": "1NFLX.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "dac03fb9be0b04755ef89330273b52a6958e991f3e748ed7cd55d9977750433d",
+      "status": "ACQUIRED",
+      "symbol": "1NFLX.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "US67066G1040",
+        "mic": "BGEM",
+        "symbol": "1NVDA.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "cd389218697d82b4235251aea9f1b92f03197e788c72bb8814fc9b7de5adffcb",
+      "status": "ACQUIRED",
+      "symbol": "1NVDA.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "US68389X1054",
+        "mic": "BGEM",
+        "symbol": "1ORCL.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "4ac5b3b864063953b5d1230ab12c69ab6af1d5428ce33eb236072016df96ebd4",
+      "status": "ACQUIRED",
+      "symbol": "1ORCL.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "US69608A1088",
+        "mic": "BGEM",
+        "symbol": "1PLTR.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "430c69a811250aac552c96429c6c92f0124fe2691abdd6817e47ed194f86fc50",
+      "status": "ACQUIRED",
+      "symbol": "1PLTR.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "http_status": 404,
+      "identity": null,
+      "reason": "HTTPError",
+      "session": "2026-12-04",
+      "status": "PROVIDER_GAP",
+      "symbol": "1QNT.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "US88160R1014",
+        "mic": "BGEM",
+        "symbol": "1TSLA.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "ebbb0196f7aee7dbda70228dc0f92820dd4d576330bee3bbad601c29f6738ae8",
+      "status": "ACQUIRED",
+      "symbol": "1TSLA.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "US92826C8394",
+        "mic": "BGEM",
+        "symbol": "1V.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "24a1acc535ac7b27880559c575a5b377486d4c0585fa344dad5ebce403e63c3d",
+      "status": "ACQUIRED",
+      "symbol": "1V.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "US30233Q1085",
+        "mic": "BGEM",
+        "symbol": "1XOM.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "3159e8fa497cd2999186367349f42fa7193c078e1e0fe348ecec1efca0d1a30f",
+      "status": "ACQUIRED",
+      "symbol": "1XOM.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0001233417",
+        "mic": "MTAA",
+        "symbol": "A2A.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "3a34a645cff2aa7dd2e46b03b33054f827b2d67922d89dd0d77f3b0e13497bcc",
+      "status": "ACQUIRED",
+      "symbol": "A2A.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "identity": null,
+      "session": "2026-12-04",
+      "source_sha256": "23439da71345189bf254dc8ad300797cab1b1310dd161e664ccef4777dadb76f",
+      "status": "PUBLIC_LISTING_IDENTITY_GAP",
+      "symbol": "AGGH.MI"
+    },
+    {
+      "adjusted_observations": 561,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "NL0000235190",
+        "mic": "XPAR",
+        "symbol": "AIR.PA",
+        "timezone": "Europe/Paris",
+        "venue": "PAR"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "bb3939b39f929643b9fe2b400c082e067644cb365c2896cb667bd2e02421d979",
+      "status": "ACQUIRED",
+      "symbol": "AIR.PA"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0004056880",
+        "mic": "MTAA",
+        "symbol": "AMP.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "825d2c7192ac2a3779c003c823a5665953d45b9f767cc17845c600bd134f26fd",
+      "status": "ACQUIRED",
+      "symbol": "AMP.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "http_status": 404,
+      "identity": null,
+      "reason": "HTTPError",
+      "session": "2026-12-04",
+      "status": "PROVIDER_GAP",
+      "symbol": "ATL.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0003261697",
+        "mic": "MTAA",
+        "symbol": "AZM.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "3354ec7ef9f2459bb04183ae58a1ff54ee703a2139d60c6513186fc5fabcaf51",
+      "status": "ACQUIRED",
+      "symbol": "AZM.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0005218380",
+        "mic": "MTAA",
+        "symbol": "BAMI.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "8ac8a5842c44e34d53413a403d7ebbe71fea38fddd0a5b59dd777c059ec312b5",
+      "status": "ACQUIRED",
+      "symbol": "BAMI.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0004776628",
+        "mic": "MTAA",
+        "symbol": "BMED.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "af89a24af97b28cbb789867c1113def25beacfc036ba96861b6cdbbc232b9fde",
+      "status": "ACQUIRED",
+      "symbol": "BMED.MI"
+    },
+    {
+      "adjusted_observations": 561,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "FR0000131104",
+        "mic": "XPAR",
+        "symbol": "BNP.PA",
+        "timezone": "Europe/Paris",
+        "venue": "PAR"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "a7033ab800d9f905e37c22b226dcdc6fb62edaed6a7735f9c2c2d3c7e3eaac6c",
+      "status": "ACQUIRED",
+      "symbol": "BNP.PA"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0000066123",
+        "mic": "MTAA",
+        "symbol": "BPE.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "07ba5729e61a38e560a302f190d7b50b8ab7ec569bc446f5ad2661f0a2ec8cc7",
+      "status": "ACQUIRED",
+      "symbol": "BPE.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "http_status": 404,
+      "identity": null,
+      "reason": "HTTPError",
+      "session": "2026-12-04",
+      "status": "PROVIDER_GAP",
+      "symbol": "BPSO.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0001347308",
+        "mic": "MTAA",
+        "symbol": "BZU.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "967383f718958daf68f38c2a630fa72245c88d3731a9f6fe41725479b3ca738f",
+      "status": "ACQUIRED",
+      "symbol": "BZU.MI"
+    },
+    {
+      "adjusted_observations": 561,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "FR0000125338",
+        "mic": "XPAR",
+        "symbol": "CAP.PA",
+        "timezone": "Europe/Paris",
+        "venue": "PAR"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "789b2cabb27404b9f3b2254e58329b14c57fc3afb240436890ad546475f50f96",
+      "status": "ACQUIRED",
+      "symbol": "CAP.PA"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "http_status": 404,
+      "identity": null,
+      "reason": "HTTPError",
+      "session": "2026-12-04",
+      "status": "PROVIDER_GAP",
+      "symbol": "CNDX.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "NL0015435975",
+        "mic": "MTAA",
+        "symbol": "CPR.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "643b06fa13847a2844b495026870dc786fe60c54efbb1abab5c78aea636b0af7",
+      "status": "ACQUIRED",
+      "symbol": "CPR.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "http_status": 404,
+      "identity": null,
+      "reason": "HTTPError",
+      "session": "2026-12-04",
+      "status": "PROVIDER_GAP",
+      "symbol": "CSH2.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "http_status": 404,
+      "identity": null,
+      "reason": "HTTPError",
+      "session": "2026-12-04",
+      "status": "PROVIDER_GAP",
+      "symbol": "CSPX.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "identity": null,
+      "session": "2026-12-04",
+      "source_sha256": "af72de19425a533cedcdf574f7ffba2cd43ee0151772716e30b4c807ce885226",
+      "status": "PUBLIC_LISTING_IDENTITY_GAP",
+      "symbol": "CSSPX.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0003492391",
+        "mic": "MTAA",
+        "symbol": "DIA.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "415bde51d2e984153dbfe1343de294fb5d30239cfe2efe73c76c9fd464c7baa4",
+      "status": "ACQUIRED",
+      "symbol": "DIA.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "identity": null,
+      "session": "2026-12-04",
+      "source_sha256": "e663bc7599bef0982e7f0298e88942bf458578e23e9da851643a4ab6fda8e980",
+      "status": "PUBLIC_LISTING_IDENTITY_GAP",
+      "symbol": "EIMI.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "http_status": 404,
+      "identity": null,
+      "reason": "HTTPError",
+      "session": "2026-12-04",
+      "status": "PROVIDER_GAP",
+      "symbol": "EMIM.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0005176406",
+        "mic": "MTAA",
+        "symbol": "ENAV.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "b47c08e5d009dfb311ff1bc447da0e3ba2c1125455971527e6398cb71426a379",
+      "status": "ACQUIRED",
+      "symbol": "ENAV.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0003128367",
+        "mic": "MTAA",
+        "symbol": "ENEL.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "2ce9029c369f7df8e946a51932c88ed926bd9487f7883b135954cde3ede66174",
+      "status": "ACQUIRED",
+      "symbol": "ENEL.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0003132476",
+        "mic": "MTAA",
+        "symbol": "ENI.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "0ecb297187067284012560e5b58c61e260c9f2575aeef948d845910225182557",
+      "status": "ACQUIRED",
+      "symbol": "ENI.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "identity": null,
+      "session": "2026-12-04",
+      "source_sha256": "9559ce9e4df3de459cd3f78c0ddb6bfbe8815f513631195d3fab394f7acc910a",
+      "status": "PUBLIC_LISTING_IDENTITY_GAP",
+      "symbol": "EQQQ.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0001157020",
+        "mic": "MTAA",
+        "symbol": "ERG.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "863ae3d5acb15dad4201de0569d5ada981140c7530f5513bf2efffd7348d3394",
+      "status": "ACQUIRED",
+      "symbol": "ERG.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "http_status": 404,
+      "identity": null,
+      "reason": "HTTPError",
+      "session": "2026-12-04",
+      "status": "PROVIDER_GAP",
+      "symbol": "EUNL.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0000072170",
+        "mic": "MTAA",
+        "symbol": "FBK.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "d9e93f1b7c89ec8f730aede1416f9ddb2ba3a5683c83738e10bb5cb2a439e164",
+      "status": "ACQUIRED",
+      "symbol": "FBK.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0000062072",
+        "mic": "MTAA",
+        "symbol": "G.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "6048e4d9ca59a97b4b2a4d123c72c20b1919002f66e25e590264e1e0f56a5184",
+      "status": "ACQUIRED",
+      "symbol": "G.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "http_status": 404,
+      "identity": null,
+      "reason": "HTTPError",
+      "session": "2026-12-04",
+      "status": "PROVIDER_GAP",
+      "symbol": "IGLN.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "http_status": 404,
+      "identity": null,
+      "reason": "HTTPError",
+      "session": "2026-12-04",
+      "status": "PROVIDER_GAP",
+      "symbol": "IMT.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0005090300",
+        "mic": "MTAA",
+        "symbol": "INW.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "325367d0c5c4759157dd5e9ec61344ebcd6804730204fc6f99e6e24f2c14f402",
+      "status": "ACQUIRED",
+      "symbol": "INW.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0001078911",
+        "mic": "MTAA",
+        "symbol": "IP.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "039dcef7a213b57d713d377bd62c95a2821a45ca9bceeb898e56307e7c46a6b5",
+      "status": "ACQUIRED",
+      "symbol": "IP.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "http_status": 404,
+      "identity": null,
+      "reason": "HTTPError",
+      "session": "2026-12-04",
+      "status": "PROVIDER_GAP",
+      "symbol": "IQQH.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "http_status": 404,
+      "identity": null,
+      "reason": "HTTPError",
+      "session": "2026-12-04",
+      "status": "PROVIDER_GAP",
+      "symbol": "IQQQ.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "http_status": 404,
+      "identity": null,
+      "reason": "HTTPError",
+      "session": "2026-12-04",
+      "status": "PROVIDER_GAP",
+      "symbol": "IQQW.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0000072618",
+        "mic": "MTAA",
+        "symbol": "ISP.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "f634eb65504096c7a6b2341d79fd927e70bb898cbcd0418b6916e46facc06d48",
+      "status": "ACQUIRED",
+      "symbol": "ISP.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "http_status": 404,
+      "identity": null,
+      "reason": "HTTPError",
+      "session": "2026-12-04",
+      "status": "PROVIDER_GAP",
+      "symbol": "IUSN.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "http_status": 404,
+      "identity": null,
+      "reason": "HTTPError",
+      "session": "2026-12-04",
+      "status": "PROVIDER_GAP",
+      "symbol": "IWDA.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0003856405",
+        "mic": "MTAA",
+        "symbol": "LDO.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "485b1d9ae08a311a11f6c6adacc06a54fb0bfdaa00eb9e471a8ce6f910a7c8e1",
+      "status": "ACQUIRED",
+      "symbol": "LDO.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0000062957",
+        "mic": "MTAA",
+        "symbol": "MB.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "a3501a189f8b4102b8e8f71ef1e2c6c4c08f687e95f9483adf39abfdcbf03d09",
+      "status": "ACQUIRED",
+      "symbol": "MB.MI"
+    },
+    {
+      "adjusted_observations": 561,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "FR0000121014",
+        "mic": "XPAR",
+        "symbol": "MC.PA",
+        "timezone": "Europe/Paris",
+        "venue": "PAR"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "58d4f88e8e9b92ed6df004d132efb8d82f1cb42fcb2a0a5507c6a412af64e90a",
+      "status": "ACQUIRED",
+      "symbol": "MC.PA"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0004965148",
+        "mic": "MTAA",
+        "symbol": "MONC.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "1e52586f7b18022608bb6cd834ccb6acb9a087cbd2e6e4a8c1d7194321f3a890",
+      "status": "ACQUIRED",
+      "symbol": "MONC.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "http_status": 404,
+      "identity": null,
+      "reason": "HTTPError",
+      "session": "2026-12-04",
+      "status": "PROVIDER_GAP",
+      "symbol": "NEX.MI"
+    },
+    {
+      "adjusted_observations": 561,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "FR0000120321",
+        "mic": "XPAR",
+        "symbol": "OR.PA",
+        "timezone": "Europe/Paris",
+        "venue": "PAR"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "51365c685f8c414d35c55cbd6be7e44299b2559ea7ec27db4f2a68765db5a2e5",
+      "status": "ACQUIRED",
+      "symbol": "OR.PA"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "identity": null,
+      "session": "2026-12-04",
+      "source_sha256": "33f9edf294af6aa2f5a477cc26074fb3a5881ccd309a0dc162eaab5306807f19",
+      "status": "PUBLIC_LISTING_IDENTITY_GAP",
+      "symbol": "PHAU.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0004176001",
+        "mic": "MTAA",
+        "symbol": "PRY.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "00c4c2d103da294e7aaebef6f2f727c80b6d08c06bbb0ef0a2f4be6fc3f978c1",
+      "status": "ACQUIRED",
+      "symbol": "PRY.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0003796171",
+        "mic": "MTAA",
+        "symbol": "PST.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "eb74d37231e8929c52e851b60183be9c9d1d11cae15fb845b93c71750f7e3d28",
+      "status": "ACQUIRED",
+      "symbol": "PST.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "NL0011585146",
+        "mic": "MTAA",
+        "symbol": "RACE.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "77bf18c6d961c1269abd27c76244e0182c306bf88948e7be8014072572694fa3",
+      "status": "ACQUIRED",
+      "symbol": "RACE.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "identity": null,
+      "session": "2026-12-04",
+      "source_sha256": "7489318663b1c9fc2eec988276b622b725a82d90452d348cbd1634730c495a25",
+      "status": "PUBLIC_LISTING_IDENTITY_GAP",
+      "symbol": "REC.MI"
+    },
+    {
+      "adjusted_observations": 561,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "FR0000120578",
+        "mic": "XPAR",
+        "symbol": "SAN.PA",
+        "timezone": "Europe/Paris",
+        "venue": "PAR"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "574df2ea4a8f8c8261dcd9513b77f3457d92a7b08889383fa3b1b409018ff7d8",
+      "status": "ACQUIRED",
+      "symbol": "SAN.PA"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "identity": null,
+      "session": "2026-12-04",
+      "source_sha256": "daa90112b49b4ec88bece61997a883dc9711c4eb67dbf1b88c718420355f2d0c",
+      "status": "PUBLIC_LISTING_IDENTITY_GAP",
+      "symbol": "SEMA.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0004712375",
+        "mic": "MTAA",
+        "symbol": "SFER.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "abae43e8a50b06f192aee57c2b7426eb5a81ea78a866be08ec7d6764f56a8f9d",
+      "status": "ACQUIRED",
+      "symbol": "SFER.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "identity": null,
+      "session": "2026-12-04",
+      "source_sha256": "a7737d36a3dfd84a41ce68c69c06ffbf86a95802d1cb3d4f75112470e9ae0701",
+      "status": "PUBLIC_LISTING_IDENTITY_GAP",
+      "symbol": "SGLD.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "identity": null,
+      "session": "2026-12-04",
+      "source_sha256": "44e8a42e3596340ef751fab9ded9e8f26657a664c5320b09060327eefd096161",
+      "status": "PUBLIC_LISTING_IDENTITY_GAP",
+      "symbol": "SMH.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0005495657",
+        "mic": "MTAA",
+        "symbol": "SPM.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "1eb595a9a36aed67dff38b7e35fa10c5829a9cea91c5c732d4acf88dd1bc60aa",
+      "status": "ACQUIRED",
+      "symbol": "SPM.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0003153415",
+        "mic": "MTAA",
+        "symbol": "SRG.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "a9efea2c37aa1a61c3d62c01d35751bddf2f4eaaad8828e52dfdcdfe380f189d",
+      "status": "ACQUIRED",
+      "symbol": "SRG.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "NL00150001Q9",
+        "mic": "MTAA",
+        "symbol": "STLAM.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "0597a11f6f4ecd2db06261a343c48b487c8b1a0cd663fbd97be0c011c9b50b32",
+      "status": "ACQUIRED",
+      "symbol": "STLAM.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "NL0000226223",
+        "mic": "MTAA",
+        "symbol": "STMMI.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "cdaf7bec501b6d0a559166641d14ab6f836a7ef0a81397e98fa069fb69a27243",
+      "status": "ACQUIRED",
+      "symbol": "STMMI.MI"
+    },
+    {
+      "adjusted_observations": 561,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "FR0000121972",
+        "mic": "XPAR",
+        "symbol": "SU.PA",
+        "timezone": "Europe/Paris",
+        "venue": "PAR"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "5e4082900425223986d3d14d639fd208d12f4251e00500d5096a8af260fc53b0",
+      "status": "ACQUIRED",
+      "symbol": "SU.PA"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "identity": null,
+      "session": "2026-12-04",
+      "source_sha256": "9ee082024a86bd55528f1cbf6e4a80c23e568e34d77a6799f61c5617bff62661",
+      "status": "PUBLIC_LISTING_IDENTITY_GAP",
+      "symbol": "SWDA.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "LU2598331598",
+        "mic": "MTAA",
+        "symbol": "TEN.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "c1369997fefa4ccffcf90ca228e8a34b69fb9fc7e81e7ff4b0727a9aaa87266d",
+      "status": "ACQUIRED",
+      "symbol": "TEN.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0005712671",
+        "mic": "MTAA",
+        "symbol": "TIT.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "756da21e6ac87e70b81342f524603192149db7fe14237b8a3905dae8bfe4a39b",
+      "status": "ACQUIRED",
+      "symbol": "TIT.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0003242622",
+        "mic": "MTAA",
+        "symbol": "TRN.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "afb1073ff6f79f07268c2f6fe69a53e37243d31a193d94f6eabee20843b688b9",
+      "status": "ACQUIRED",
+      "symbol": "TRN.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "identity": null,
+      "session": "2026-12-04",
+      "source_sha256": "be25b3ee32090d0f32497adcd5bea6423a4a256e1b83f1f08dfdfb2ed733991f",
+      "status": "PUBLIC_LISTING_IDENTITY_GAP",
+      "symbol": "TTE.PA"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0005239360",
+        "mic": "MTAA",
+        "symbol": "UCG.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "38bf26a2dd9d2a59d30f7f3d7e1379ef5bebcf999d29cba1585dbabd1d73ebc8",
+      "status": "ACQUIRED",
+      "symbol": "UCG.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0004810054",
+        "mic": "MTAA",
+        "symbol": "UNI.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "37f4854011dcfad885438ac33b97be9563641a35cc582a81a3358e76d6cda0b7",
+      "status": "ACQUIRED",
+      "symbol": "UNI.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "identity": null,
+      "session": "2026-12-04",
+      "source_sha256": "d9b2209a907e1d94d8eb2544c47a787d1b1e1110cf0fa370b49ac5c7fb91e79a",
+      "status": "PUBLIC_LISTING_IDENTITY_GAP",
+      "symbol": "VAGF.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "identity": null,
+      "session": "2026-12-04",
+      "source_sha256": "23eb6d35882da0bc1d663f33ccd69ca66c79668c28cb1a6d54aae786f01c21b3",
+      "status": "PUBLIC_LISTING_IDENTITY_GAP",
+      "symbol": "VHVE.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "identity": null,
+      "session": "2026-12-04",
+      "source_sha256": "f8fe6ae07e4b708877783b819dccbf7781ee4cb2ae0ad906fe81763f267a9b37",
+      "status": "PUBLIC_LISTING_IDENTITY_GAP",
+      "symbol": "VUAA.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "identity": null,
+      "session": "2026-12-04",
+      "source_sha256": "0e976e317b84aa46344e0c4d24a83a62fc29f9a893c57f6e086bd844bfd41f25",
+      "status": "PUBLIC_LISTING_IDENTITY_GAP",
+      "symbol": "VUSA.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "http_status": 404,
+      "identity": null,
+      "reason": "HTTPError",
+      "session": "2026-12-04",
+      "status": "PROVIDER_GAP",
+      "symbol": "VVSM.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "identity": null,
+      "session": "2026-12-04",
+      "source_sha256": "1d76641db4b364495aedcda0e05d053cf7f7c3543d89f23ebdfbfb06030f7ebf",
+      "status": "PUBLIC_LISTING_IDENTITY_GAP",
+      "symbol": "VWCE.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "identity": null,
+      "session": "2026-12-04",
+      "source_sha256": "9ad502e93a8d75009efaa9f43741f87745fefb7c6aabbdc45fad623b97280ac4",
+      "status": "PUBLIC_LISTING_IDENTITY_GAP",
+      "symbol": "VWRL.MI"
+    },
+    {
+      "adjusted_observations": 556,
+      "exact_adjusted": true,
+      "exact_raw": true,
+      "identity": {
+        "currency": "EUR",
+        "isin": "IT0003865570",
+        "mic": "MTAA",
+        "symbol": "WBD.MI",
+        "timezone": "Europe/Rome",
+        "venue": "MIL"
+      },
+      "session": "2026-12-04",
+      "source_sha256": "6b3245c67e878f8b3149bd568abf263333cb73e57de50d7ad6786c496c25149d",
+      "status": "ACQUIRED",
+      "symbol": "WBD.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "identity": null,
+      "session": "2026-12-04",
+      "source_sha256": "bdb46103d5161e309539292388ff5cb9d57714de9e19aae054f2995222ecaca8",
+      "status": "PUBLIC_LISTING_IDENTITY_GAP",
+      "symbol": "WGLD.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "identity": null,
+      "session": "2026-12-04",
+      "source_sha256": "d6a9068b2234321bab516c067ce651ca1a8d8fd248fd4e5f4bae73f010b5c9af",
+      "status": "PUBLIC_LISTING_IDENTITY_GAP",
+      "symbol": "XEON.MI"
+    },
+    {
+      "adjusted_observations": 0,
+      "exact_adjusted": false,
+      "exact_raw": false,
+      "identity": null,
+      "session": "2026-12-04",
+      "source_sha256": "495acbfa58cb2cf92da770160d228ac84af334e08c12e07247a7ae56fdec4ba0",
+      "status": "PUBLIC_LISTING_IDENTITY_GAP",
+      "symbol": "XMME.MI"
+    }
+  ],
+  "schema": "public-price-availability-v1",
+  "session": "2026-12-04",
+  "trade_recommendations": false,
+  "universe_sha256": "3543d678b9205e6a9421b0f3c4abd5679a19f25ff7c69b7fbb4df35f0d5504eb",
+  "universe_version": "public-price-universe-v1.1"
+}
