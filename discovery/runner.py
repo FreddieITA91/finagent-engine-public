@@ -56,7 +56,7 @@ def fetch_bytes(url, *, user_agent=None):
     # HTTP 406 on official plain-text/HTML exchange resources.
     if u.path.lower().endswith(".txt"):
         accept = "text/plain,*/*;q=0.5"
-    elif url in (event_sources.EURONEXT,event_sources.JPX,event_sources.NYSE_IPO,event_sources.NASDAQ_ARCHIVE,event_sources.US_IPO_SECONDARY,event_sources.US_IPO_RECENT):
+    elif url in (verified_events.ANT_URL,verified_events.ANT_WIRE,event_sources.EURONEXT,event_sources.JPX,event_sources.NYSE_IPO,event_sources.NASDAQ_ARCHIVE,event_sources.US_IPO_SECONDARY,event_sources.US_IPO_RECENT):
         accept = "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5"
     else:
         accept = "application/xml,application/atom+xml,application/rss+xml,application/json;q=0.9,*/*;q=0.5"
@@ -466,10 +466,13 @@ def collect_events(as_of, *, reader=fetch_bytes, now=None, sec_user_agent=None):
             result["coverage"].append(dict(source="SEC prospectus "+acc,url=detail["source_url"],
                 status="OK" if detail["classification_status"]!="DA_VERIFICARE" else "PARTIAL",count=1))
     if "2026-12-03" <= as_of <= "2027-01-20":
-        try:
-            ant=verified_events.ant_event(reader(verified_events.ANT_URL),as_of)
-        except Exception:
-            ant=verified_events.unresolved(ticker="ANT",source_url=verified_events.ANT_URL)
+        ant=verified_events.unresolved(ticker="ANT",source_url=verified_events.ANT_URL)
+        for source in (verified_events.ANT_URL,verified_events.ANT_WIRE):
+            try:
+                ant=verified_events.ant_event(reader(source),as_of,source_url=source)
+                break
+            except Exception as exc:
+                ant["verification_gap"]=str(exc) if type(exc) is ValueError and str(exc).isupper() else type(exc).__name__
         result["records"]=[r for r in result["records"] if not verified_events.ant_related(r)]
         ant.update(title="Anthropic Nasdaq-100 inclusion announcement",url=verified_events.ANT_URL,
             source="Nasdaq official announcement",signal_id="index:ANT:NASDAQ-100:2026-12-21",

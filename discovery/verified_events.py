@@ -13,6 +13,7 @@ AUDIT=(
  ("2026-12-04","0001628280-26-077513","qnt-20261204.htm","S-1"),
  ("2026-06-01","0001628280-26-039286","quantinuum-sx1a2.htm","S-1/A"),
 )
+ANT_WIRE="https://www.globenewswire.com/news-release/2026/12/04/3415341/6948/en/anthropic-pbc-to-join-the-nasdaq-100-index-inclusion-to-coincide-with-annual-december-reconstitution.html"
 class Document(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -55,8 +56,8 @@ def classify_prospectus(raw,*,cik,accession,ticker,issuer,venue,url,filing_form,
        source_verification_required=False,classification_status="VERIFIED_PROSPECTUS",
        source_url=url,document_sha256=hashlib.sha256(raw).hexdigest(),
        sale_proven=False)
-    m=re.search(r"resale.{0,180}?up to ([\d,]+)\s*shares",cover)
-    if m and "selling stockholders" in cover and "not receive any" in cover and "proceeds" in cover:
+    m=re.search(r"resale.{0,350}?up\s*to\s*([\d,]+)\s*shares",cover)
+    if m and re.search(r"selling\s*stockholders",cover) and re.search(r"not\s*receive\s*any",cover) and "proceeds" in cover:
         return dict(common,kind="RESALE_REGISTRATION",event_types=["RESALE_REGISTRATION"],
                     stage="PRELIMINARY" if start>=0 else "REGISTRATION",
                     maximum_registered_shares=int(m[1].replace(",","")),
@@ -76,9 +77,9 @@ def audit_sec(day,accession,filename,form,reader,ua):
         return classify_prospectus(reader(url,user_agent=ua),cik=QNT_CIK,accession=accession,
            ticker="QNT",issuer="Quantinuum Inc.",venue="Nasdaq",url=url,
            filing_form=form,publication_date=day)
-    except Exception:
+    except Exception as exc:
         return unresolved(cik=QNT_CIK,accession=accession,ticker="QNT",issuer="Quantinuum Inc.",
-                          filing_form=form,publication_date=day,source_url=url)
+                          filing_form=form,publication_date=day,source_url=url,verification_gap=str(exc) if type(exc) is ValueError and str(exc).isupper() else type(exc).__name__)
 def verify_filing(raw,form,reader,ua):
     url=raw["url"]
     try:cik,accession=identity(url)
@@ -108,7 +109,7 @@ def verify_filing(raw,form,reader,ua):
                 filing_form=form,publication_date=raw["published"][:10])
     except Exception:pass
     return unresolved(cik=cik,accession=accession,filing_form=form,source_url=url)
-def ant_event(raw,as_of):
+def ant_event(raw,as_of,source_url=ANT_URL):
     _,text=document(raw);lower=text.lower()
     if not all(re.search(p,lower) for p in (r"anthropic,\s*pbc",r"nasdaq:\s*ant\b",
         r"nasdaq-100 index",r"dec(?:ember|\.)\s*0?3,\s*2026",
@@ -120,7 +121,7 @@ def ant_event(raw,as_of):
         stage="ANNOUNCED_PENDING" if date.fromisoformat(as_of)<date(2026,12,21) else "EFFECTIVE_DATE_REACHED_UNVERIFIED",
         inclusion_completed=False,classification_status="VERIFIED_ANNOUNCEMENT",
         issuer_and_ticker_verified=True,listing_date_verified=False,isin_verified=False,
-        source_url=ANT_URL,document_sha256=hashlib.sha256(raw).hexdigest())
+        source_url=source_url,document_sha256=hashlib.sha256(raw).hexdigest())
 def ant_related(row):
     t=(row.get("title","")+" "+row.get("summary","")).lower()
-    return ("anthropic" in t or re.search(r"\bant\b",t)) and bool(re.search(r"nasdaq[\s-]*100",t)) and bool(re.search(r"join|inclusion|add|reconstitut|component|entry",t))
+    return ("anthropic" in t or re.search(r"\bant\b",t)) and bool(re.search(r"nasdaq[\s-]*100",t)) and bool(re.search(r"join|inclusion|add|reconstitut|component|entry|head[s]? for|set to|will become",t))
