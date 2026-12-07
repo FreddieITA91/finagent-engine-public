@@ -1,0 +1,29 @@
+name: FinAgent public catalog diagnostics
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'discovery/catalog_diagnostics.py'
+      - '.github/workflows/public-catalog-diagnostics.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m discovery.catalog_diagnostics
+      - run: |
+          git config user.name "finagent-discovery-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add discovery/output/catalog_diagnostics.json
+          git commit -m "data: public catalog schema diagnostics"
+          git pull --rebase origin main
+          git push origin HEAD:main
