@@ -1,5 +1,5 @@
 {
-  "version": "public-price-universe-v1.1",
+  "version": "public-price-universe-v1.2",
   "description": "Fixed public European cross-sector research cohort; official public directory supplies ISIN and venue; never derived from Master.",
   "symbols": [
     "1AAPL.MI",
@@ -147,7 +147,8 @@
       "Euronext ETFplus": "ETFP",
       "Euronext Milan": "ETFP",
       "Euronext Paris": "XPAR",
-      "Euronext Amsterdam": "XAMS"
+      "Euronext Amsterdam": "XAMS",
+      "ETF Plus": "ETFP"
     }
   }
 }

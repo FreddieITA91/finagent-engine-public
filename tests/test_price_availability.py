@@ -12,3 +12,18 @@ class PriceAvailabilityTests(unittest.TestCase):
         chart["indicators"]["adjclose"]=[{"adjclose":[9,11]}]
         self.assertTrue(inspect_chart(chart,e,"2026-12-04")["exact_adjusted"])
         with self.assertRaises(ValueError):inspect_chart(chart,dict(e,currency="USD"),"2026-12-04")
+
+    def test_live_etf_plus_market_label(self):
+        from discovery.price_availability import registry
+        import json
+        from discovery.price_availability import CONFIG
+        cfg=json.loads(CONFIG.read_text())
+        self.assertEqual(cfg["market_aliases"]["ETP"]["ETF Plus"],"ETFP")
+        # A representative public instrument, not a private position selection.
+        raw=("Name;ISIN;Symbol;Market;Currency\n"
+             "report\nreport\nreport\n"
+             "Vanguard FTSE All-World UCITS ETF;IE00BK5BQT80;VWCE;ETF Plus;EUR\n").encode()
+        def reader(url):
+            return raw if "mics=ETFP&" in url else b"Name;ISIN;Symbol;Market;Currency\nreport\nreport\nreport\nx"
+        rows,_=registry(cfg,reader)
+        self.assertEqual(rows["VWCE.MI"]["mic"],"ETFP")
