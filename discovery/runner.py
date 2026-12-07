@@ -56,7 +56,7 @@ def fetch_bytes(url, *, user_agent=None):
     # HTTP 406 on official plain-text/HTML exchange resources.
     if u.path.lower().endswith(".txt"):
         accept = "text/plain,*/*;q=0.5"
-    elif url in (verified_events.ANT_URL,verified_events.ANT_WIRE,event_sources.EURONEXT,event_sources.JPX,event_sources.NYSE_IPO,event_sources.NASDAQ_ARCHIVE,event_sources.US_IPO_SECONDARY,event_sources.US_IPO_RECENT):
+    elif url in (verified_events.ANT_URL,verified_events.ANT_IR,verified_events.ANT_WIRE,event_sources.EURONEXT,event_sources.JPX,event_sources.NYSE_IPO,event_sources.NASDAQ_ARCHIVE,event_sources.US_IPO_SECONDARY,event_sources.US_IPO_RECENT):
         accept = "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5"
     else:
         accept = "application/xml,application/atom+xml,application/rss+xml,application/json;q=0.9,*/*;q=0.5"
@@ -467,7 +467,7 @@ def collect_events(as_of, *, reader=fetch_bytes, now=None, sec_user_agent=None):
                 status="OK" if detail["classification_status"]!="DA_VERIFICARE" else "PARTIAL",count=1))
     if "2026-12-03" <= as_of <= "2027-01-20":
         ant=verified_events.unresolved(ticker="ANT",source_url=verified_events.ANT_URL)
-        for source in (verified_events.ANT_URL,verified_events.ANT_WIRE):
+        for source in (verified_events.ANT_URL,verified_events.ANT_IR,verified_events.ANT_WIRE):
             try:
                 ant=verified_events.ant_event(reader(source),as_of,source_url=source)
                 break

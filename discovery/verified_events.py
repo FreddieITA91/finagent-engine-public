@@ -13,6 +13,7 @@ AUDIT=(
  ("2026-12-04","0001628280-26-077513","qnt-20261204.htm","S-1"),
  ("2026-06-01","0001628280-26-039286","quantinuum-sx1a2.htm","S-1/A"),
 )
+ANT_IR="https://ir.nasdaq.com/news-releases/news-release-details/anthropic-pbc-join-nasdaq-100-indexr-inclusion-coincide-annual"
 ANT_WIRE="https://www.globenewswire.com/news-release/2026/12/04/3415341/6948/en/anthropic-pbc-to-join-the-nasdaq-100-index-inclusion-to-coincide-with-annual-december-reconstitution.html"
 class Document(HTMLParser):
     def __init__(self):
@@ -56,8 +57,13 @@ def classify_prospectus(raw,*,cik,accession,ticker,issuer,venue,url,filing_form,
        source_verification_required=False,classification_status="VERIFIED_PROSPECTUS",
        source_url=url,document_sha256=hashlib.sha256(raw).hexdigest(),
        sale_proven=False)
-    m=re.search(r"resale.{0,350}?up\s*to\s*([\d,]+)\s*shares",cover)
-    if m and re.search(r"selling\s*stockholders",cover) and re.search(r"not\s*receive\s*any",cover) and "proceeds" in cover:
+    compact=re.sub(r"\s+","",cover)
+    m=re.search(r"resale.{0,500}?upto([\d,]+)shares",compact)
+    if not m:
+        m=re.search(r"upto([\d,]+)shares.{0,1500}?(?:resale|sellingstockholders)",compact)
+    if not m:
+        m=re.search(r"registeredforresaleby(?:the)?sellingstockholders.{0,100}?([\d,]+)shares",compact)
+    if m and "sellingstockholders" in compact and re.search(r"notreceive(?:any)?(?:of)?(?:the)?proceeds",compact):
         return dict(common,kind="RESALE_REGISTRATION",event_types=["RESALE_REGISTRATION"],
                     stage="PRELIMINARY" if start>=0 else "REGISTRATION",
                     maximum_registered_shares=int(m[1].replace(",","")),
@@ -112,7 +118,7 @@ def verify_filing(raw,form,reader,ua):
 def ant_event(raw,as_of,source_url=ANT_URL):
     _,text=document(raw);lower=text.lower()
     if not all(re.search(p,lower) for p in (r"anthropic,\s*pbc",r"nasdaq:\s*ant\b",
-        r"nasdaq-100 index",r"dec(?:ember|\.)\s*0?3,\s*2026",
+        r"nasdaq\s*[-–]\s*100\s+index",r"dec(?:ember|\.)\s*0?3,\s*2026",
         r"effective prior to market open on monday,\s*december 21,\s*2026")):
         raise ValueError("INDEX_SOURCE_GAP")
     return dict(kind="INDEX_INCLUSION",event_types=["INDEX_INCLUSION"],ticker="ANT",
