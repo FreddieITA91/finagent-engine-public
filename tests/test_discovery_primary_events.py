@@ -46,3 +46,17 @@ class PrimaryEventTest(unittest.TestCase):
         self.assertEqual((ant["kind"],ant["effective_date"],ant["stage"]),("INDEX_INCLUSION","2026-12-21","ANNOUNCED_PENDING"))
         self.assertFalse(ant["inclusion_completed"])
         self.assertEqual(recover("index:ANT:NASDAQ-100:2026-12-21","2026-12-22",v.unresolved(ticker="ANT"))["kind"],"DA_VERIFICARE")
+
+    def test_resale_cover_after_large_inline_metadata(self):
+        day,acc,file,form=v.AUDIT[0]
+        raw=(b"Quantinuum Inc. Nasdaq QNT "+b"metadata "*5000+
+            b"SUBJECT TO COMPLETION This prospectus relates to the resale of up to 126,998,257 shares. The Selling Stockholders offer them. We will not receive any of the proceeds.")
+        row=v.audit_sec(day,acc,file,form,lambda *a,**k:raw,"test")
+        self.assertEqual(row["kind"],"RESALE_REGISTRATION")
+        self.assertEqual(row["maximum_registered_shares"],126998257)
+    def test_syndicated_official_announcement_requires_publisher(self):
+        raw=b"Dec. 03, 2026 Nasdaq (Nasdaq: NDAQ) today announced that Anthropic, PBC (Nasdaq: ANT) will become a component of the Nasdaq-100 Index effective prior to market open on Monday, December 21, 2026."
+        row=v.ant_event(raw,"2026-12-07",source_url=v.ANT_WIRE_RSS)
+        self.assertEqual(row["stage"],"ANNOUNCED_PENDING")
+        with self.assertRaises(ValueError):
+            v.ant_event(raw.replace(b"today announced",b"reportedly expects"),"2026-12-07",source_url=v.ANT_WIRE_RSS)

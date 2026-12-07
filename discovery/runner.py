@@ -58,7 +58,7 @@ def fetch_bytes(url, *, user_agent=None):
         accept = "application/pdf"
     elif u.path.lower().endswith(".txt"):
         accept = "text/plain,*/*;q=0.5"
-    elif url in (verified_events.ANT_URL,verified_events.ANT_PDF,verified_events.ANT_IR,verified_events.ANT_WIRE,event_sources.EURONEXT,event_sources.JPX,event_sources.NYSE_IPO,event_sources.NASDAQ_ARCHIVE,event_sources.US_IPO_SECONDARY,event_sources.US_IPO_RECENT):
+    elif url in (verified_events.ANT_URL,verified_events.ANT_PDF,verified_events.ANT_IR,verified_events.ANT_WIRE,verified_events.ANT_WIRE_RSS,event_sources.EURONEXT,event_sources.JPX,event_sources.NYSE_IPO,event_sources.NASDAQ_ARCHIVE,event_sources.US_IPO_SECONDARY,event_sources.US_IPO_RECENT):
         accept = "text/html,application/xhtml+xml;q=0.9,*/*;q=0.5"
     else:
         accept = "application/xml,application/atom+xml,application/rss+xml,application/json;q=0.9,*/*;q=0.5"
@@ -471,7 +471,7 @@ def collect_events(as_of, *, reader=fetch_bytes, now=None, sec_user_agent=None):
     if "2026-12-03" <= as_of <= "2027-01-20":
         ant=verified_events.unresolved(ticker="ANT",source_url=verified_events.ANT_URL)
         attempts=[]
-        for source in (verified_events.ANT_URL,verified_events.ANT_PDF,verified_events.ANT_IR,verified_events.ANT_WIRE):
+        for source in (verified_events.ANT_URL,verified_events.ANT_PDF,verified_events.ANT_IR,verified_events.ANT_WIRE,verified_events.ANT_WIRE_RSS):
             try:
                 ant=verified_events.ant_event(reader(source),as_of,source_url=source)
                 break

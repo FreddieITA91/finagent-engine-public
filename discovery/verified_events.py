@@ -18,6 +18,7 @@ AUDIT=(
 ANT_IR="https://ir.nasdaq.com/news-releases/news-release-details/anthropic-pbc-join-nasdaq-100-indexr-inclusion-coincide-annual"
 ANT_PDF="https://ir.nasdaq.com/node/111401/pdf"
 ANT_WIRE="https://www.globenewswire.com/news-release/2026/12/04/3415341/6948/en/anthropic-pbc-to-join-the-nasdaq-100-index-inclusion-to-coincide-with-annual-december-reconstitution.html"
+ANT_WIRE_RSS="https://rss.globenewswire.com/fr/news-release/2026/12/04/3415341/6948/en/anthropic-pbc-to-join-the-nasdaq-100-index-inclusion-to-coincide-with-annual-december-reconstitution.html"
 class Document(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -62,16 +63,25 @@ def classify_prospectus(raw,*,cik,accession,ticker,issuer,venue,url,filing_form,
        sale_proven=False)
     # Normalize inline XBRL/layout punctuation while retaining digits.
     compact=re.sub(r"[^a-z0-9]","",cover)
-    all_cover=re.sub(r"[^a-z0-9]","",text[:35000].lower())
-    # The cover heading and resale sentence independently establish the cap.
-    m=re.search(r"thisprospectusrelatestotheresale.{0,150}?upto(\d+)shares",compact)
-    if not m:
-        m=re.search(r"resale.{0,250}?upto(\d+)shares",all_cover)
-    zero=re.search(r"(?:wewill|wewould|we)notreceive(?:any)?(?:of)?(?:the)?proceeds",all_cover)
-    if m and "sellingstockholders" in all_cover and zero:
+    all_cover=re.sub(r"[^a-z0-9]","",text[:200000].lower())
+    # Search a bounded, contiguous offering statement rather than accepting
+    # a number from unrelated risk factors or an earlier IPO in the document.
+    candidates=set()
+    for m in re.finditer(r"thisprospectusrelatestotheresale.{0,240}?upto(\d+)shares",all_cover):
+        window=all_cover[max(0,m.start()-2500):m.end()+3500]
+        if "sellingstockholders" in window and re.search(r"(?:wewill|wewould|we)notreceive(?:any)?(?:of)?(?:the)?proceeds",window):
+            candidates.add(int(m[1]))
+    # An offering-summary table is additional evidence, not proof of a sale.
+    if not candidates:
+        for m in re.finditer(r"registeredforresaleby(?:the)?sellingstockholders(\d+)shares",all_cover):
+            window=all_cover[m.start():m.end()+3500]
+            if re.search(r"(?:wewill|wewould|we)notreceive(?:any)?(?:of)?(?:the)?proceeds",window):
+                candidates.add(int(m[1]))
+    if len(candidates)==1 and next(iter(candidates))>0:
         return dict(common,kind="RESALE_REGISTRATION",event_types=["RESALE_REGISTRATION"],
                     stage="PRELIMINARY" if "subjecttocompletion" in all_cover or "preliminaryprospectus" in all_cover else "REGISTRATION",
-                    maximum_registered_shares=int(m[1]),issuer_proceeds=0,issuer_proceeds_currency="USD")
+                    maximum_registered_shares=next(iter(candidates)),issuer_proceeds=0,issuer_proceeds_currency="USD")
+    if len(candidates)>1:raise ValueError("RESALE_CAP_CONFLICT")
     if re.search(r"\bthis is the initial public offering\b",cover) and re.search(r"no public market",cover):
         return dict(common,kind="IPO_PROSPECTUS_FILING",event_types=["IPO_PROSPECTUS_FILING"],
                     stage="PRELIMINARY" if start>=0 else "PROSPECTUS")
@@ -129,6 +139,8 @@ def ant_event(raw,as_of,source_url=ANT_URL):
         r"nasdaq\s*[-–]\s*100\s+index",r"dec(?:ember|\.)\s*0?3,\s*2026",
         r"effective prior to market open on monday,\s*december 21,\s*2026")):
         raise ValueError("INDEX_SOURCE_GAP")
+    if source_url==ANT_WIRE_RSS and not re.search(r"nasdaq\s*\(\s*nasdaq\s*:\s*ndaq\s*\)\s*today announced",lower):
+        raise ValueError("INDEX_PUBLISHER_GAP")
     return dict(kind="INDEX_INCLUSION",event_types=["INDEX_INCLUSION"],ticker="ANT",
         issuer="Anthropic, PBC",venue="Nasdaq",index="NASDAQ-100",publication_date="2026-12-03",
         effective_date="2026-12-21",event_date="2026-12-21",
