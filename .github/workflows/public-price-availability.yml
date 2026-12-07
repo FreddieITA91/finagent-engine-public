@@ -12,7 +12,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: finagent-public-discovery
+  group: finagent-public-price-availability
   cancel-in-progress: false
 jobs:
   collect:

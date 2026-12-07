@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: finagent-public-discovery
+  group: finagent-public-catalog-diagnostics
   cancel-in-progress: false
 jobs:
   diagnose:
