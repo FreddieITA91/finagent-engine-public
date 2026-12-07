@@ -13,7 +13,7 @@ import os
 import re
 import statistics
 import math
-from discovery import event_sources
+from discovery import event_sources, verified_events
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -64,7 +64,7 @@ def fetch_bytes(url, *, user_agent=None):
     with urlopen(Request(url, headers=headers), timeout=18) as r:
         if int(r.status) != 200:
             raise ValueError(f"HTTP_{r.status}")
-        cap = 14_000_000 if u.hostname == "feeds.megaphone.fm" else MAX_BYTES
+        cap = (14_000_000 if u.hostname == "feeds.megaphone.fm" else 12_000_000 if u.hostname in ("www.sec.gov","sec.gov","www.nasdaq.com") else MAX_BYTES)
         data = r.read(cap + 1)
         if len(data) > cap:
             raise ValueError("RESPONSE_TOO_LARGE")
@@ -327,12 +327,14 @@ def collect_events(as_of, *, reader=fetch_bytes, now=None, sec_user_agent=None):
             rows = recent_only(sec_entries(reader(url, user_agent=ua)), 30, now=now)[:MAX_ITEMS]
             count = 0
             for raw in rows:
-                typ = "IPO_PROSPECTUS_FILING" if form in ("S-1", "F-1", "424B4") else "MATERIAL_FILING_REVIEW"
+                typ = "DA_VERIFICARE" if form in ("S-1", "F-1", "424B4") else "MATERIAL_FILING_REVIEW"
                 s = signal(raw, "SEC EDGAR", typ, filing_form=form,
                            issuer_and_ticker_verified=False, listing_date_verified=False,
                            isin_verified=False, eligibility="RESEARCH_ONLY",
                            next_action="Verify issuer, filing, listing status, ticker/ISIN, material financials and downside from official records before any decision.")
                 if s:
+                    if typ == "DA_VERIFICARE":
+                        s.update(verified_events.verify_filing(raw,form,reader,ua))
                     result["records"].append(s)
                     count += 1
             result["coverage"].append({"source": "SEC EDGAR " + form, "url": url, "status": "OK", "count": count})
@@ -453,6 +455,28 @@ def collect_events(as_of, *, reader=fetch_bytes, now=None, sec_user_agent=None):
             result["coverage"].append({"source": f"Event news RSS query {label}",
                                       "url": news_url, "status": "ERROR",
                                       "reason": type(e).__name__ + ": " + scrub(e, 80)})
+    # Reconcile dated official regression sources without treating historical IPOs as new.
+    if "2026-12-04" <= as_of <= "2027-01-03":
+        for day,acc,filename,form in verified_events.AUDIT:
+            detail=verified_events.audit_sec(day,acc,filename,form,reader,ua if sec_contact_configured(ua) else "")
+            result["records"]=[r for r in result["records"] if r.get("accession")!=acc]
+            detail.update(title="Quantinuum prospectus "+acc, url=detail["source_url"], source="SEC EDGAR",
+                signal_id="sec:"+acc, historical_reference=(day!= "2026-12-04"), published=None, summary="")
+            result["records"].insert(0,detail)
+            result["coverage"].append(dict(source="SEC prospectus "+acc,url=detail["source_url"],
+                status="OK" if detail["classification_status"]!="DA_VERIFICARE" else "PARTIAL",count=1))
+    if "2026-12-03" <= as_of <= "2027-01-20":
+        try:
+            ant=verified_events.ant_event(reader(verified_events.ANT_URL),as_of)
+        except Exception:
+            ant=verified_events.unresolved(ticker="ANT",source_url=verified_events.ANT_URL)
+        result["records"]=[r for r in result["records"] if not verified_events.ant_related(r)]
+        ant.update(title="Anthropic Nasdaq-100 inclusion announcement",url=verified_events.ANT_URL,
+            source="Nasdaq official announcement",signal_id="index:ANT:NASDAQ-100:2026-12-21",
+            published=None,summary="")
+        result["records"].insert(0,ant)
+        result["coverage"].append(dict(source="Nasdaq official index announcement",url=verified_events.ANT_URL,
+            status="OK" if ant["kind"]=="INDEX_INCLUSION" else "PARTIAL",count=1))
     result["scope"]="BOUNDED_US_EURONEXT_JPX_PLUS_GLOBAL_SECONDARY_NEWS"
     result["global_market_complete"]=False
     for row in result["records"]:

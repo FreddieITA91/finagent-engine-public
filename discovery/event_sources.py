@@ -19,6 +19,8 @@ TOPICS = {
 }
 
 def classify(title):
+    if re.search(r"\b(?:index|nasdaq[\s-]*100|s&p\s*500)\b",title,re.I) and re.search(r"\b(?:join|inclusion|addition|reconstitution|added|entry)\w*\b",title,re.I):
+        return ["INDEX_INCLUSION"]
     tags = [k for k, pattern in TOPICS.items() if re.search(pattern, title, re.I)]
     return tags or ["UNCLASSIFIED"]
 

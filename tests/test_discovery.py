@@ -114,7 +114,7 @@ class DiscoveryTest(unittest.TestCase):
         x = d.collect_events("2026-11-20", reader=lambda url, **k: ATOM if "type=S-1" in url else b'<feed xmlns="http://www.w3.org/2005/Atom"></feed>',
                              sec_user_agent="FinAgent research test@example.org", now=NOW)
         self.assertEqual(len(x["records"]), 1)  # dedupe same source link
-        self.assertEqual(x["records"][0]["kind"], "IPO_PROSPECTUS_FILING")
+        self.assertEqual(x["records"][0]["kind"], "DA_VERIFICARE")
         self.assertFalse(x["records"][0]["listing_date_verified"])
         self.assertEqual(x["status"], "DISCOVERY_INCOMPLETE")  # ex-US not implemented
 
