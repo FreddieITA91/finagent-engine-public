@@ -17,3 +17,14 @@ class PrimaryEventTest(unittest.TestCase):
         self.assertEqual((x["kind"],x["effective_date"],x["stage"]),("INDEX_INCLUSION","2026-12-21","ANNOUNCED_PENDING"))
         self.assertFalse(x["inclusion_completed"])
         self.assertEqual(classify("Newly listed Anthropic to join Nasdaq-100 Index"),["INDEX_INCLUSION"])
+
+    def test_fragmented_cover(self):
+        raw=b"<p>Quantinuum Inc. Nasdaq QNT</p><p>SUBJECT TO COMPLETION</p><p>This prospectus relates to the resale, from time to time, of up to <b>126,998,257</b>&nbsp;shares of Class A common stock by the Selling Stockholders.</p><p>We will not receive any of the proceeds.</p>"
+        day,acc,file,form=v.AUDIT[0]
+        row=v.audit_sec(day,acc,file,form,lambda *a,**k:raw,"test")
+        self.assertEqual(row["kind"],"RESALE_REGISTRATION")
+        self.assertEqual(row["maximum_registered_shares"],126998257)
+    def test_unrelated_old_ipo_not_inferred(self):
+        raw=b"Quantinuum Inc. Nasdaq QNT SUBJECT TO COMPLETION This report discusses an initial public offering in the past."
+        day,acc,file,form=v.AUDIT[0]
+        self.assertEqual(v.audit_sec(day,acc,file,form,lambda *a,**k:raw,"test")["kind"],"DA_VERIFICARE")

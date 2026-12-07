@@ -38,7 +38,7 @@ jobs:
       - name: Verify collector unit tests
         run: python -m unittest discover -s tests -v
       - name: Enable issuer KID verification
-        if: matrix.mode == 'etf_roles'
+        if: matrix.mode == 'etf_roles' || matrix.mode == 'events'
         run: command -v pdftotext || (sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends poppler-utils)
       - name: Collect dated public signals
         env:

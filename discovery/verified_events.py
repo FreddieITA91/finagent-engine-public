@@ -1,6 +1,8 @@
 """Primary-source event verification. A filing form is not an event type."""
 import hashlib
 import re
+import unicodedata
+import subprocess
 from datetime import date
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, urljoin
@@ -14,6 +16,7 @@ AUDIT=(
  ("2026-06-01","0001628280-26-039286","quantinuum-sx1a2.htm","S-1/A"),
 )
 ANT_IR="https://ir.nasdaq.com/news-releases/news-release-details/anthropic-pbc-join-nasdaq-100-indexr-inclusion-coincide-annual"
+ANT_PDF="https://ir.nasdaq.com/node/111401/pdf"
 ANT_WIRE="https://www.globenewswire.com/news-release/2026/12/04/3415341/6948/en/anthropic-pbc-to-join-the-nasdaq-100-index-inclusion-to-coincide-with-annual-december-reconstitution.html"
 class Document(HTMLParser):
     def __init__(self):
@@ -33,7 +36,7 @@ class Document(HTMLParser):
 def document(raw):
     if not isinstance(raw,bytes) or not 0<len(raw)<=12_000_000:raise ValueError("DOCUMENT_GAP")
     p=Document();p.feed(raw.decode("utf-8",errors="replace"));p.close()
-    return p,re.sub(r"\s+"," ","".join(p.parts)).strip()
+    return p,re.sub(r"\s+"," ",unicodedata.normalize("NFKC","".join(p.parts)).replace("\u00ad","").replace("\u200b","")).strip()
 def identity(url):
     u=urlsplit(url)
     m=re.fullmatch(r"/Archives/edgar/data/(\d+)/(\d{18})/[^/]+",u.path)
@@ -57,17 +60,18 @@ def classify_prospectus(raw,*,cik,accession,ticker,issuer,venue,url,filing_form,
        source_verification_required=False,classification_status="VERIFIED_PROSPECTUS",
        source_url=url,document_sha256=hashlib.sha256(raw).hexdigest(),
        sale_proven=False)
-    compact=re.sub(r"\s+","",cover)
-    m=re.search(r"resale.{0,500}?upto([\d,]+)shares",compact)
+    # Normalize inline XBRL/layout punctuation while retaining digits.
+    compact=re.sub(r"[^a-z0-9]","",cover)
+    all_cover=re.sub(r"[^a-z0-9]","",text[:35000].lower())
+    # The cover heading and resale sentence independently establish the cap.
+    m=re.search(r"thisprospectusrelatestotheresale.{0,150}?upto(\d+)shares",compact)
     if not m:
-        m=re.search(r"upto([\d,]+)shares.{0,1500}?(?:resale|sellingstockholders)",compact)
-    if not m:
-        m=re.search(r"registeredforresaleby(?:the)?sellingstockholders.{0,100}?([\d,]+)shares",compact)
-    if m and "sellingstockholders" in compact and re.search(r"notreceive(?:any)?(?:of)?(?:the)?proceeds",compact):
+        m=re.search(r"resale.{0,250}?upto(\d+)shares",all_cover)
+    zero=re.search(r"(?:wewill|wewould|we)notreceive(?:any)?(?:of)?(?:the)?proceeds",all_cover)
+    if m and "sellingstockholders" in all_cover and zero:
         return dict(common,kind="RESALE_REGISTRATION",event_types=["RESALE_REGISTRATION"],
-                    stage="PRELIMINARY" if start>=0 else "REGISTRATION",
-                    maximum_registered_shares=int(m[1].replace(",","")),
-                    issuer_proceeds=0,issuer_proceeds_currency="USD")
+                    stage="PRELIMINARY" if "subjecttocompletion" in all_cover or "preliminaryprospectus" in all_cover else "REGISTRATION",
+                    maximum_registered_shares=int(m[1]),issuer_proceeds=0,issuer_proceeds_currency="USD")
     if re.search(r"\bthis is the initial public offering\b",cover) and re.search(r"no public market",cover):
         return dict(common,kind="IPO_PROSPECTUS_FILING",event_types=["IPO_PROSPECTUS_FILING"],
                     stage="PRELIMINARY" if start>=0 else "PROSPECTUS")
@@ -116,8 +120,12 @@ def verify_filing(raw,form,reader,ua):
     except Exception:pass
     return unresolved(cik=cik,accession=accession,filing_form=form,source_url=url)
 def ant_event(raw,as_of,source_url=ANT_URL):
-    _,text=document(raw);lower=text.lower()
-    if not all(re.search(p,lower) for p in (r"anthropic,\s*pbc",r"nasdaq:\s*ant\b",
+    if raw.startswith(b"%PDF-"):
+        text=subprocess.run(["pdftotext","-","-"],input=raw,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,timeout=10,check=True).stdout.decode("utf-8",errors="strict")
+    else:
+        _,text=document(raw)
+    lower=re.sub(r"\s+"," ",unicodedata.normalize("NFKC",text)).lower()
+    if not all(re.search(p,lower) for p in (r"anthropic,\s*pbc",r"nasdaq\s*:\s*ant\b",
         r"nasdaq\s*[-–]\s*100\s+index",r"dec(?:ember|\.)\s*0?3,\s*2026",
         r"effective prior to market open on monday,\s*december 21,\s*2026")):
         raise ValueError("INDEX_SOURCE_GAP")
