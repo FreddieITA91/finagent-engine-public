@@ -1,0 +1,49 @@
+{
+  "schema": "primary-reviewed-evidence-v1",
+  "reviewed_on": "2026-12-07",
+  "review_scope": "Public primary documents independently inspected through alternate retrieval; not a live runtime document hash and not proof of trading.",
+  "records": [
+    {
+      "event_key": "sec:0001628280-26-077513",
+      "source_kind": "SEC_PROSPECTUS",
+      "source_url": "https://www.sec.gov/Archives/edgar/data/2110105/000162828026077513/qnt-20261204.htm",
+      "source_locator": "Cover page, preliminary prospectus dated December 4; The Offering, Use of Proceeds",
+      "publication_date": "2026-12-04",
+      "issuer": "Quantinuum Inc.",
+      "ticker": "QNT",
+      "cik": "0002110105",
+      "accession": "0001628280-26-077513",
+      "venue": "Nasdaq Global Market",
+      "filing_form": "S-1",
+      "facts": {
+        "preliminary": true,
+        "registered_for_resale": true,
+        "maximum_shares": 126998257,
+        "sellers_existing_stockholders": true,
+        "issuer_sale_proceeds": 0,
+        "currency": "USD",
+        "sales_evidenced_by_document": false
+      },
+      "valid_until": "2027-01-03"
+    },
+    {
+      "event_key": "index:ANT:NASDAQ-100:2026-12-21",
+      "source_kind": "INDEX_PROVIDER_ANNOUNCEMENT",
+      "source_url": "https://ir.nasdaq.com/node/111401/pdf",
+      "alternate_source_url": "https://www.nasdaq.com/press-release/anthropic-pbc-join-nasdaq-100-indexr-inclusion-coincide-annual-december",
+      "source_locator": "Page 1, title and first paragraph; announcement dated December 3, 2026",
+      "publication_date": "2026-12-03",
+      "issuer": "Anthropic, PBC",
+      "ticker": "ANT",
+      "venue": "Nasdaq",
+      "facts": {
+        "index": "NASDAQ-100",
+        "announces_new_component": true,
+        "effective_date": "2026-12-21",
+        "implementation": "BEFORE_MARKET_OPEN",
+        "actual_inclusion_evidenced_by_document": false
+      },
+      "valid_until": "2026-12-21"
+    }
+  ]
+}

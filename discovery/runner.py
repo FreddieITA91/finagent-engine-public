@@ -13,7 +13,7 @@ import os
 import re
 import statistics
 import math
-from discovery import event_sources, verified_events
+from discovery import event_sources, verified_events, primary_review_cache
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -461,27 +461,33 @@ def collect_events(as_of, *, reader=fetch_bytes, now=None, sec_user_agent=None):
     if "2026-12-04" <= as_of <= "2027-01-03":
         for day,acc,filename,form in verified_events.AUDIT:
             detail=verified_events.audit_sec(day,acc,filename,form,reader,ua if sec_contact_configured(ua) else "")
+            detail=primary_review_cache.recover("sec:"+acc,as_of,detail)
             result["records"]=[r for r in result["records"] if r.get("accession")!=acc]
             detail.update(title="Quantinuum prospectus "+acc, url=detail["source_url"], source="SEC EDGAR",
                 signal_id="sec:"+acc, historical_reference=(day!= "2026-12-04"), published=None, summary="")
             result["records"].insert(0,detail)
             result["coverage"].append(dict(source="SEC prospectus "+acc,url=detail["source_url"],
-                status="OK" if detail["classification_status"]!="DA_VERIFICARE" else "PARTIAL",count=1))
+                status="OK" if detail["classification_status"]=="VERIFIED_PROSPECTUS" else "PARTIAL",count=1,classification_status=detail["classification_status"]))
     if "2026-12-03" <= as_of <= "2027-01-20":
         ant=verified_events.unresolved(ticker="ANT",source_url=verified_events.ANT_URL)
+        attempts=[]
         for source in (verified_events.ANT_URL,verified_events.ANT_PDF,verified_events.ANT_IR,verified_events.ANT_WIRE):
             try:
                 ant=verified_events.ant_event(reader(source),as_of,source_url=source)
                 break
             except Exception as exc:
                 ant["verification_gap"]=str(exc) if type(exc) is ValueError and str(exc).isupper() else type(exc).__name__
+                attempts.append(dict(source=source,error=ant["verification_gap"],http_status=getattr(exc,"code",None)))
+        if ant["kind"]=="DA_VERIFICARE":
+            ant["verification_attempts"]=attempts
+            ant=primary_review_cache.recover("index:ANT:NASDAQ-100:2026-12-21",as_of,ant)
         result["records"]=[r for r in result["records"] if not verified_events.ant_related(r)]
         ant.update(title="Anthropic Nasdaq-100 inclusion announcement",url=verified_events.ANT_URL,
             source="Nasdaq official announcement",signal_id="index:ANT:NASDAQ-100:2026-12-21",
             published=None,summary="")
         result["records"].insert(0,ant)
         result["coverage"].append(dict(source="Nasdaq official index announcement",url=verified_events.ANT_URL,
-            status="OK" if ant["kind"]=="INDEX_INCLUSION" else "PARTIAL",count=1))
+            status="OK" if ant.get("classification_status")=="VERIFIED_ANNOUNCEMENT" else "PARTIAL",count=1,classification_status=ant["classification_status"]))
     result["scope"]="BOUNDED_US_EURONEXT_JPX_PLUS_GLOBAL_SECONDARY_NEWS"
     result["global_market_complete"]=False
     for row in result["records"]:

@@ -28,3 +28,21 @@ class PrimaryEventTest(unittest.TestCase):
         raw=b"Quantinuum Inc. Nasdaq QNT SUBJECT TO COMPLETION This report discusses an initial public offering in the past."
         day,acc,file,form=v.AUDIT[0]
         self.assertEqual(v.audit_sec(day,acc,file,form,lambda *a,**k:raw,"test")["kind"],"DA_VERIFICARE")
+
+    def test_primary_review_is_not_live_and_missing_or_expired_stays_unverified(self):
+        from discovery.primary_review_cache import recover
+        from pathlib import Path
+        import tempfile
+        day="2026-12-07";acc=v.AUDIT[0][1]
+        failed=v.unresolved(cik=v.QNT_CIK,accession=acc,ticker="QNT")
+        row=recover("sec:"+acc,day,failed)
+        self.assertEqual((row["kind"],row["maximum_registered_shares"],row["issuer_proceeds"]),("RESALE_REGISTRATION",126998257,0))
+        self.assertFalse(row["source_retrieved_this_run"])
+        self.assertFalse(row["sale_proven"])
+        self.assertEqual(recover("sec:"+acc,"2027-02-01",failed)["kind"],"DA_VERIFICARE")
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(recover("sec:"+acc,day,failed,path=Path(tmp)/"absent")["kind"],"DA_VERIFICARE")
+        ant=recover("index:ANT:NASDAQ-100:2026-12-21",day,v.unresolved(ticker="ANT"))
+        self.assertEqual((ant["kind"],ant["effective_date"],ant["stage"]),("INDEX_INCLUSION","2026-12-21","ANNOUNCED_PENDING"))
+        self.assertFalse(ant["inclusion_completed"])
+        self.assertEqual(recover("index:ANT:NASDAQ-100:2026-12-21","2026-12-22",v.unresolved(ticker="ANT"))["kind"],"DA_VERIFICARE")
