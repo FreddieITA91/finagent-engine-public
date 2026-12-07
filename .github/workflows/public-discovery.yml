@@ -6,6 +6,9 @@ on:
     branches: [main]
     paths:
       - 'discovery/**'
+      - '!discovery/output/**'
+      - '!discovery/price_availability.py'
+      - '!discovery/catalog_diagnostics.py'
       - 'config/discovery_universe.json'
       - 'tests/test_discovery*.py'
       - '.github/workflows/public-discovery.yml'
@@ -102,15 +105,7 @@ jobs:
       - name: Publish read-only public discovery manifest to repository
         if: github.ref == 'refs/heads/main'
         run: |
-          mkdir -p discovery/output
-          cp out/latest.json discovery/output/latest.json
-          git config user.name "finagent-discovery-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add discovery/output/latest.json
-          if ! git diff --cached --quiet; then
-            git commit -m "data(discovery): public evidence snapshot $(date -u +%F)"
-            git push origin HEAD:main
-          fi
+          python -m discovery.publish_output out/latest.json discovery/output/latest.json "data(discovery): public evidence snapshot $(date -u +%F)"
 
 # This workflow NEVER reads the private Google Sheet and NEVER writes
 # Transactions, Positions, Cash_Baseline, or broker orders.

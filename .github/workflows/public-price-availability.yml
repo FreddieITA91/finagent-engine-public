@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'discovery/price_availability.py'
+      - 'discovery/publish_output.py'
       - 'config/public_market_universe.json'
       - 'tests/test_price_availability.py'
       - '.github/workflows/public-price-availability.yml'
@@ -31,9 +32,4 @@ jobs:
       - name: Publish coverage metadata only
         if: github.ref == 'refs/heads/main'
         run: |
-          git config user.name "finagent-discovery-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add discovery/output/price_availability.json
-          git commit -m "data: public quote availability audit"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          python -m discovery.publish_output discovery/output/price_availability.json discovery/output/price_availability.json "data: public quote availability audit"
