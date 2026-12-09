@@ -345,22 +345,13 @@ def collect_events(as_of, *, reader=fetch_bytes, now=None, sec_user_agent=None):
             code = str(e) if isinstance(e, ValueError) and str(e) in ("SEC_ATOM_SCHEMA_GAP", "SEC_FILING_PROVENANCE_GAP") else type(e).__name__
             result["coverage"].append({"source": "SEC EDGAR " + form, "url": url,
                                        "status": "ERROR", "reason": code})
-    # Second independent feed: Nasdaq IPO calendar; not a substitute for SEC filings.
-    months = list(dict.fromkeys([as_of[:7], (now.date().replace(day=28)+timedelta(days=4)).strftime("%Y-%m")]))
-    for month in months:
-        nasdaq_url = "https://api.nasdaq.com/api/ipo/calendar?" + urlencode({"date": month})
-        try:
-            ipos, nasdaq_url = collect_nasdaq_ipo(as_of, reader=reader, now=now, month=month)
-            result["records"].extend(ipos)
-            result["coverage"].append({"source": "Nasdaq IPO calendar "+month, "url": nasdaq_url,
-                                       "status": "OK", "count": len(ipos)})
-        except Exception as e:
-            result["coverage"].append({"source": "Nasdaq IPO calendar "+month, "url": nasdaq_url,
-                                       "status": "ERROR", "reason": type(e).__name__})
+    # Nasdaq's unofficial IPO calendar API (api.nasdaq.com) refuses automated clients
+    # (HTTP 403 / timeouts since 2026-12). It is no longer queried: the NYSE IPO Center
+    # JSON feed below lists priced and expected deals for all US exchanges, Nasdaq included.
+    # collect_nasdaq_ipo() is kept for parsing saved payloads.
     for name, url, parser in (("Euronext official press releases",event_sources.EURONEXT,event_sources.euronext),
                               ("JPX official listings",event_sources.JPX,event_sources.jpx),
-                              ("NYSE IPO Center priced deals",event_sources.NYSE_IPO,event_sources.nyse_ipo),
-                              ("Nasdaq data technical archive",event_sources.NASDAQ_ARCHIVE,event_sources.nasdaq_archive),
+                              ("NYSE IPO Center US calendar",event_sources.NYSE_IPO_API,event_sources.nyse_ipo_calendar),
                               ("US official trading system changes",event_sources.US_SYSTEM_CHANGES,event_sources.us_system_changes)):
         try:
             raw_rows=parser(reader(url),now)
@@ -407,6 +398,8 @@ def collect_events(as_of, *, reader=fetch_bytes, now=None, sec_user_agent=None):
                 raise ValueError("NASDAQ_ALERT_SCHEMA_GAP")
             count=0
             for row in recent_only(xml_entries(raw),14,now=now):
+                # Nasdaq Trader publishes its own item links as http://
+                row["url"]=event_sources.nasdaqtrader_https(row.get("url"))
                 u=urlparse(row.get("url") or "")
                 if u.scheme!="https" or u.hostname not in ("www.nasdaqtrader.com","nasdaqtrader.com","classic.nasdaqtrader.com") or not row.get("published"):continue
                 tags=event_sources.classify(row["title"])

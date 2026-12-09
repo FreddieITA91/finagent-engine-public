@@ -1,4 +1,5 @@
 """Bounded official exchange event leads and classification, not investment advice."""
+import json
 import re
 from datetime import datetime, timedelta, timezone
 from html.parser import HTMLParser
@@ -103,6 +104,71 @@ NASDAQ_TRADER = (
     ("Nasdaq data technical alerts","https://www.nasdaqtrader.com/rss.aspx?categorylist=48&feed=currentheadlines"),
 )
 NYSE_IPO = "https://www.nyse.com/ipo-center/recent-ipo"
+# Since late 2026 the IPO Center page ships an empty table and loads its rows from
+# this JSON endpoint (S&P Global data). It lists priced (P) and expected (E) deals
+# for all US exchanges, not only NYSE.
+NYSE_IPO_API = "https://www.nyse.com/api/ipo-center/calendar"
+_EPOCH_SENTINEL_MS = 0   # NYSE uses year-0001 (negative) timestamps for "no date"
+
+def nasdaqtrader_https(url):
+    """Nasdaq Trader publishes its own links as http://; upgrade only that host."""
+    return re.sub(r"^http://((?:www\.|classic\.)?nasdaqtrader\.com/)", r"https://\1", url or "", flags=re.I)
+
+def _ms_date(value):
+    if not isinstance(value, (int, float)) or value <= _EPOCH_SENTINEL_MS:
+        return None
+    return datetime.fromtimestamp(value / 1000, tz=timezone.utc).date()
+
+def nyse_ipo_calendar(raw, now):
+    """Priced and expected US deals from the NYSE IPO Center JSON feed.
+
+    An empty calendar is a valid answer (no deals this period) only when the feed is
+    well-formed and freshly updated; a stale or malformed feed stays a gap.
+    """
+    data = json.loads(raw)
+    rows = data.get("calendarList") if isinstance(data, dict) else None
+    if not isinstance(rows, list):
+        raise ValueError("NYSE_IPO_JSON_SCHEMA_GAP")
+    updated = data.get("lastUpdated")
+    if not isinstance(updated, (int, float)):
+        raise ValueError("NYSE_IPO_JSON_SCHEMA_GAP")
+    age = now - datetime.fromtimestamp(updated / 1000, tz=timezone.utc)
+    if not -timedelta(hours=6) <= age <= timedelta(days=5):
+        raise ValueError("NYSE_IPO_STALE_OR_FUTURE")
+    out = []
+    for x in rows:
+        if not isinstance(x, dict):
+            raise ValueError("NYSE_IPO_JSON_ROW_GAP")
+        name = " ".join(str(x.get("issuer_nm") or "").split())
+        ticker = str(x.get("symbol") or "").strip()
+        flag = str(x.get("deal_status_flg") or "").strip().upper()
+        if not name or not re.fullmatch(r"[A-Za-z0-9.\-]{1,20}", ticker):
+            continue
+        if _ms_date(x.get("withdrawn_postponed_dt")):
+            continue
+        exchange = " ".join(str(x.get("custom_group_exchange_nm") or "").split()) or None
+        if flag == "P":
+            day = _ms_date(x.get("price_dt"))
+            if not day or not 0 <= (now.date() - day).days <= 30:
+                continue
+            title, stage = "NYSE IPO Center priced deal: ", "PRICED_DEAL"
+        elif flag == "E":
+            m = re.search(r"(\d{1,2}/\d{1,2}/\d{4})", str(x.get("expected_dt_report") or ""))
+            if not m:
+                continue
+            day = datetime.strptime(m.group(1), "%m/%d/%Y").date()
+            if not -7 <= (day - now.date()).days <= 65:
+                continue
+            title, stage = "NYSE IPO Center expected deal: ", "EXPECTED_WEEK_UNVERIFIED"
+        else:
+            continue
+        out.append(dict(title=title + name + " (" + ticker + ")",
+            url=NYSE_IPO, published=None, summary="", event_date=day.isoformat(),
+            publication_date=None, issuer=name, proposed_ticker=ticker,
+            event_types=["IPO_LISTING"], source_origin="EXCHANGE",
+            stage=stage, advertised_exchange=exchange,
+            proposed_price_range_unverified=(str(x.get("current_file_price_range_usd") or "").strip() or None)))
+    return out
 
 def nyse_ipo(raw, now):
     """Priced deals only: price date is not an actual listing or publication time."""
@@ -133,7 +199,13 @@ def nyse_ipo(raw, now):
 NASDAQ_ARCHIVE = "https://www.nasdaqtrader.com/Trader.aspx?cat_id=48&id=archiveheadlines"
 
 def nasdaq_archive(raw, now):
-    """Official dated index, not the individual issuer announcement."""
+    """Official dated index, not the individual issuer announcement.
+
+    Since 2026-12 the public page no longer contains the table (it is filled by a
+    restricted RPC call), so the collector no longer queries it; the same category-48
+    notices arrive through the official "Nasdaq data technical alerts" RSS feed.
+    The parser is kept for saved copies of the table.
+    """
     out=[]; dated=0
     for row in table_rows(raw):
         if len(row)<2:continue
@@ -148,7 +220,7 @@ def nasdaq_archive(raw, now):
         if "IPO_LISTING" not in classify(title):continue
         for cell in row[1:]:
             for href in cell[1]:
-                url=urljoin(NASDAQ_ARCHIVE,href)
+                url=nasdaqtrader_https(urljoin(NASDAQ_ARCHIVE,href))
                 u=urlsplit(url)
                 if u.scheme=="https" and u.hostname in ("www.nasdaqtrader.com","nasdaqtrader.com") and u.path.lower().endswith("tradernews.aspx") and u.query.startswith("id="):
                     out.append(dict(title=title,url=url,published=None,summary="",
@@ -204,7 +276,15 @@ US_IPO_SECONDARY = "https://stockanalysis.com/ipos/calendar/"
 US_IPO_RECENT = "https://stockanalysis.com/ipos/"
 
 def secondary_ipo(raw, now, *, recent=False):
-    """Bounded public HTML table; an empty/unrecognized table stays a gap."""
+    """Bounded public HTML table; an empty/unrecognized table stays a gap.
+
+    Exception: the upcoming calendar renders no table at all when nothing is
+    scheduled. If its embedded page data shows all three windows empty, that is a
+    verified "no upcoming IPOs" answer, not a gap.
+    """
+    if not recent and b"<table" not in raw and all(
+            re.search(rb"\b" + key + rb":\s*\[\s*\]", raw) for key in (b"thisWeekData", b"nextWeekData", b"laterData")):
+        return []
     out=[]; seen=set(); header=False; parsed=0
     for row in table_rows(raw):
         cells=[c[0] for c in row]
